@@ -1,0 +1,25 @@
+[tools]
+dprint = "0.51.1"
+actionlint = "1.7.12"
+
+[tasks.check]
+description = "Check repository documentation, tooling tests, and workflow syntax"
+run = ["mise run check:docs", "mise run test", "mise run check:ci"]
+
+[tasks."check:docs"]
+description = "Check Markdown formatting and local destinations"
+run = ["dprint check", "python3 tools/check_docs.py"]
+run_windows = ["dprint check", "python tools/check_docs.py"]
+
+[tasks."format:markdown"]
+description = "Format repository Markdown"
+run = "dprint fmt"
+
+[tasks."check:ci"]
+description = "Validate GitHub workflow syntax"
+run = "actionlint"
+
+[tasks.test]
+description = "Run offline documentation-checker regression tests"
+run = "python3 -m unittest discover -s tools/tests -v"
+run_windows = "python -m unittest discover -s tools/tests -v"

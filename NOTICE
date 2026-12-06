@@ -1,0 +1,13 @@
+Minecraft mod workflows
+Copyright 2026 inherent.design contributors
+
+Original code and documentation are licensed under Apache License 2.0 in LICENSE.
+
+tools/check_docs.py adapts the Apache-2.0 documentation checker from
+inherent-design/reform at commit 3200a2103edbf363247d904a0c0c77f5aadecbd4.
+The original copyright remains with inherent.design contributors.
+
+GitHub Actions, mise, dprint, and actionlint retain their upstream licenses.
+Their executable distributions are referenced as tools, not bundled here.
+Metadata and workflow studies do not import other projects' code, assets,
+product claims, or publication authority.

@@ -1,0 +1,66 @@
+# Workflow standard
+
+This is the intended mod workflow contract. Only this repository's development checks are implemented. Configuration/result schemas and reusable mod workflows must be defined and tested before adoption.
+
+## Procedure
+
+1. Check the source using the project's required tests, OS/toolchain matrix, docs checks, security inventories, and packaging checks.
+2. Retain distributable files and a structured check result identifying the source, commands, actual targets, checks, artifacts, and limitations.
+3. Select successful main checks for the exact release commit. Reject missing, expired, ambiguous, or changed artifacts.
+4. Prepare an inspected GitHub draft from those files. Compare required cross-platform outputs, validate packaging/remapping, generate manifests, checksums, source archive, and git-cliff notes.
+5. Publish the inspected draft under the project's release authority, without rebuilding its files.
+6. Deliver to providers only when enabled, retaining original intents, IDs, partial effects, and verification results.
+7. Hand off exact artifacts, compatibility, checks, and limits to the selected receiving owner. Installation is a separate operation.
+
+Native, GPU, or other product-specific qualification stays with the mod. A shared green build cannot certify those behaviors. Build/release timing should be measured; no extra build is needed merely because a tag or provider upload is selected.
+
+## Artifact names
+
+Use re:form's convention for new adopted releases:
+
+```text
+<mod-id>-<version>-mc<game-version>-<loader>.jar
+<mod-id>-<version>-mc<game-version>-<loader>-sources.jar
+<mod-id>-<version>-mc<game-version>-<loader>.pom
+<mod-id>-<version>-source.zip
+SHA256SUMS
+SHA512SUMS
+release-manifest.json
+```
+
+POMs apply when the project produces them. Target-specific sources and shared source artifacts need an explicit representation; do not create fictitious targets for symmetry. Runtime JARs, sources, POMs, and source archives have distinct roles. Only selected installable files become provider versions.
+
+Use stable machine target keys and derive names from the actual project/version/game/loader inputs. A rollout updates staging, metadata, release selection, docs, and relevant consumer references together. Existing published names and bytes remain immutable.
+
+## Input and result owners
+
+| Owner                       | Meaning                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Project configuration       | Identity, task/target-source bindings, qualification profile, release policy, and optional provider/dependency project IDs      |
+| Target definitions and pins | The project's authoritative build inputs and admitted compatibility                                                             |
+| Release manifest            | Resolved source/version/channel, artifact roles, sizes, hashes, targets, and dependency relationships for the inspected release |
+| Receipts                    | The actual attempted and observed effects, request identity, provider IDs, and recovery history                                 |
+
+Do not duplicate the handwritten target matrix in another configuration. The release manifest is generated from target owners and inspected files. Bind the manifest's integrity without recursive self-hashing. Current tooling may process old release data without executing its scripts; use that release's original config/target facts when constructing intent.
+
+Common records are `check-result.json`, `release-manifest.json`, `release-result.json`, and, when selected, `provider-result.json`. Version their schemas and define absence, unknown fields, statuses, exit behavior, and migration. Preserve check-level results and actual omissions. Human output derives from these records; progress belongs off JSON stdout. These filenames name planned interfaces, not existing outputs of the bootstrap checks.
+
+## Shared entry points
+
+Provide small reusable check, release-preparation, and provider-delivery workflows, backed by the same locally callable tooling. A mod supplies short wrappers and configuration rather than copied workflow implementations. Prefer stable task entry points over knowledge of another repository's Gradle layout.
+
+Pin the shared tooling and third-party Actions to inspected full commits. Keep caller source and tooling revisions distinct. Existing tool versions remain in their owning config; do not replace exact build/test identities with an assertion about every admitted version. Disabled capabilities need no credentials or unrelated target fields.
+
+Only re:form enables provider delivery in the initial rollout. Other mods adopt checks and GitHub releases. Modpacks remain with empack; datapacks, resource packs, and a hosted publishing service are deferred.
+
+## Trust and recovery
+
+Keep publishing credentials out of PR/build jobs and source. Validate source, target, paths, archive entries, complete asset selection, and hashes before effects. Treat tags, notes, filenames, and manual inputs as data. Preserve product qualification gates and required dependency metadata.
+
+Store publication state in the caller's repository. Serialize its writes without cancelling an entered upload; use compare-and-swap receipts. Lost acknowledgements require reconciliation, not a new upload. Retain successes when another target fails. This does not provide a cross-provider transaction.
+
+Keep old receipt identities and digests usable after extraction. A new planner or schema cannot make an old accepted upload disappear. re:form's narrow historical pre-entry recovery exception remains source-specific; it is not a general reset command.
+
+Submit declared CurseForge Java IDs, while excluding Java tags from its read-back comparison/output under the confirmed policy. Other metadata stays checked. Verify authenticated metadata and actual download hashes separately from moderation, anonymous access, and search visibility. Do not claim public availability from a private delivery.
+
+GitHub releases published with `GITHUB_TOKEN` may not trigger a separate published-event workflow. Provide explicit selected dispatch for that path and retain published-event/manual paths where appropriate. Duplicate triggers reconcile the same intent.
