@@ -2,7 +2,14 @@
 
 ## Current coverage
 
-The bootstrap provides repository documentation checks and a Linux Check workflow. Local and hosted execution results are recorded with the bootstrap handoff. Reusable mod workflows, configuration/result schemas, provider extraction, and consumer adoption remain unimplemented.
+The bootstrap provides repository documentation checks and a Linux Check workflow. Initial source `3cc805e` passed the local checks and [hosted Check](https://github.com/inherent-design/mc-mod-workflows/actions/runs/47633611397). The [Check history](https://github.com/inherent-design/mc-mod-workflows/actions/workflows/check.yml) records later source-bound executions. Reusable mod workflows, configuration/result schemas, provider extraction, and consumer adoption remain unimplemented.
+
+| Check                                | Observed result                                                     |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| Markdown formatting and inline links | Pass; nine documents and 25 local links                             |
+| Offline checker regression tests     | Nine passed on local Python 3.15.2 and hosted Python 3.13           |
+| Workflow syntax                      | actionlint passed locally and in the hosted Check                   |
+| Product or consumer execution        | Not selected; no mod build, native run, release, or provider upload |
 
 The current checker verifies inline relative Markdown destinations and heading anchors without reading outside the repository. Regression fixtures cover valid links, missing paths/headings, duplicate heading slugs, excluded generated trees, and an escaping destination. It does not validate all CommonMark constructs, external websites, rendered layout, or the meaning of prose.
 
