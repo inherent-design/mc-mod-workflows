@@ -2,7 +2,7 @@
 
 Receipt writes verify their exact blob at the immutable commit GitHub acknowledges, while preserving server-side compare-and-swap. Missing, conflicting, or uncertain acknowledgements still stop further effects; no receipt reset or upload retry is introduced. This corrects a reproduced stale-branch read-back failure path.
 
-Provider configuration supports explicit `secretNames` bindings, including a catalog role bound to an existing organization `CURSEFORGE_API_KEY`. Generated wrappers use the selected name without automatic aliases or token fallbacks. Missing credentials are detected for all selected providers before upload entry, with safe role/name diagnostics. Provider delivery remains optional per platform.
+Provider configuration supports explicit `secretNames` bindings, including a catalog role bound to an existing organization `CURSEFORGE_API_KEY`. This restores a caller credential binding lost during the workflow extraction. Generated wrappers use the selected name without automatic aliases or token fallbacks. Missing credentials are detected for all selected providers before upload entry, with safe role/name diagnostics. Provider delivery remains optional per platform.
 
 Source archives use UTC ZIP timestamps in local staging and tooling packaging. This preserves the hosted convention and leaves all previously published files untouched. Package version reporting is checked against `VERSION`.
 
