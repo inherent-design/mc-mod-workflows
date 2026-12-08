@@ -383,6 +383,65 @@
         "maxLength": 4096
       },
       "maxItems": 128
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "system": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "machine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "java": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "properties": {
+              "requested": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "observed": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "requested",
+              "observed"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "python",
+        "system",
+        "release",
+        "machine",
+        "java"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -400,7 +459,8 @@
     "artifacts",
     "inventories",
     "diagnostics",
-    "omissions"
+    "omissions",
+    "environment"
   ],
   "additionalProperties": false
 }

@@ -44,6 +44,7 @@ def main(tag):
             and r['runId']==run['id'] and r['runAttempt']==run['run_attempt'] and r['command']==['mise','run','check'],
             'Tooling check envelope differs')
     name=f'mc-mod-workflows-{tag[1:]}-source.zip'
+    require({p.name for p in checked.iterdir()}=={name,'tooling-check.json'},'Tooling artifact membership differs')
     require(r['artifact']['filename']==name and hashes(checked/name)=={k:r['artifact'][k] for k in ['size','sha256','sha512']},'Checked tooling bytes differ')
     staged=out/'staged';staged.mkdir()
     (staged/name).write_bytes((checked/name).read_bytes())

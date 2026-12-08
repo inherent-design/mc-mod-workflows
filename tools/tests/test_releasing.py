@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import unittest
 from unittest.mock import Mock, patch
 import zipfile
@@ -88,6 +89,30 @@ class Staging(ProjectFixture):
         jar=next((directory/'bundle').glob('*.jar'));jar.write_bytes(jar.read_bytes()+b'changed')
         with self.assertRaisesRegex(Refused,'changed'):self.stage(selection,{'ubuntu-24.04':directory})
         self.assertFalse((self.root/'build/staged').exists())
+
+    def test_different_runner_bytes_refuse_before_staging(self):
+        self.config['checks']['runners'].append('windows-2025')
+        self.config['checks']['steps'][0]['runners'].append('windows-2025')
+        self.write_config();self.commit()
+        selection,directory=self.prepare();self.original_output=subprocess.check_output
+        second=self.root/'build/mod-workflows/windows-2025';shutil.copytree(directory,second)
+        p=second/'check-result.json';r=json.loads(p.read_text());r['runner']='windows-2025'
+        record=next(a for a in r['artifacts'] if a['role']=='sources')
+        archive=second/record['path']
+        with zipfile.ZipFile(archive,'a') as z:z.writestr('Another.java','class Another{}')
+        record.update(hashes(archive));p.write_text(json.dumps(r))
+        with self.assertRaisesRegex(Refused,'Cross-platform'):
+            self.stage(selection,{'ubuntu-24.04':directory,'windows-2025':second})
+        self.assertFalse((self.root/'build/staged').exists())
+
+    @unittest.skipUnless(shutil.which('git-cliff'),'Pinned git-cliff is supplied by mise run check')
+    def test_actual_pinned_cliff_current_tag_excludes_previous_release(self):
+        shutil.copy2(Path(__file__).parent/'fixtures/reform/cliff.toml',self.root/'cliff.toml');self.commit()
+        subprocess.run(['git','tag','v1.2.2'],cwd=self.root,check=True)
+        subprocess.run(['git','commit','--allow-empty','-qm','feat: retain exact source'],cwd=self.root,check=True)
+        subprocess.run(['git','tag','v1.2.3'],cwd=self.root,check=True)
+        notes=release.generate_notes(self.root,'cliff.toml','v1.2.3').decode()
+        self.assertIn('1.2.3',notes);self.assertIn('Retain exact source',notes);self.assertNotIn('1.2.2',notes)
 
     def test_actions_zip_digest_traversal_and_symlink_refuse(self):
         for name,symlink in [('../outside',False),('link',True)]:

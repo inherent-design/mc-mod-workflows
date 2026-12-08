@@ -110,7 +110,13 @@ def deliver(github, state, directory, *, publish=False, may_publish=False):
             require(hashlib.sha256(data).hexdigest()==expected['sha256'],'Staged asset changed before upload')
             url=f'https://uploads.github.com/repos/{github.repository}/releases/{release["id"]}/assets?name='+quote(name,safe='')
             raw=github.http.request('POST',url,{**github.headers,'Content-Type':'application/octet-stream'},data)
-            effect={**effect,'state':'uploaded','id':json.loads(raw)['id']}
+            response=json.loads(raw)
+            require(type(response.get('id')) is int and response['id']>0
+                    and response.get('name')==name and response.get('size')==expected['size']
+                    and response.get('state')=='uploaded', 'Upload acknowledgement is incomplete; reconcile')
+            require(not response.get('digest') or response['digest']=='sha256:'+expected['sha256'],
+                    'Upload acknowledgement content differs; reconcile')
+            effect={**effect,'state':'uploaded','id':response['id']}
         except Exception:
             save(state='unknown-upload');raise
         save(effects=[e for e in record['effects'] if e['name']!=name]+[effect])

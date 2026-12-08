@@ -2,9 +2,9 @@
 
 ## Current coverage
 
-The implementation has 85 passing local tests: configuration and target shapes, real child-process failures and diagnostics, ZIP/POM packaging, exact check selection, digest and run-attempt changes, cross-runner input validation, wrapper pin agreement, and simulated publication recovery. Tests use real temporary Git/files/processes where applicable and simulated GitHub/provider responses for remote write faults. No provider upload was performed by those tests.
+The implementation has 90 passing local tests: configuration and target shapes, real child-process failures and diagnostics, ZIP/POM packaging, exact check selection, digest and run-attempt changes, cross-runner input validation, wrapper pin agreement, and simulated publication recovery. Tests use real temporary Git/files/processes where applicable and simulated GitHub/provider responses for remote write faults. No provider upload was performed by those tests.
 
-Three reusable workflows pass actionlint locally. Hosted shared calls, the first tooling release, and actual re:form adoption are not yet qualified. Local test success does not establish these later boundaries.
+Three reusable mod workflows and the tooling’s own source-release workflow pass actionlint locally. Hosted calls, tooling releases, and product adoption require their own source-bound results in the [Actions history](https://github.com/inherent-design/mc-mod-workflows/actions). Local test success does not establish these boundaries.
 
 Documentation checks verify inline relative destinations and heading anchors, without fetching websites or establishing prose accuracy, rendered layout, or every CommonMark construct.
 

@@ -21,7 +21,7 @@ Check out the tooling at the full commit in the caller's configuration. Put that
 | `providers v1.2.3 --mode reconcile`                 | Reconcile previous attempts without entering a new upload.                                                                                                              |
 | `providers v1.2.3 --mode verify`                    | Verify known deliveries, authenticated bytes, and separately observed public visibility.                                                                                |
 
-`--config` selects a relative configuration path and precedes the command. Outputs use fresh attempt directories beneath `build/`; an existing output is never silently cleared. Progress and project output go to stderr, while command stdout contains JSON. Failures return nonzero. A pending moderation/visibility result is distinct from failure and from public availability.
+`--config` selects a relative configuration path and precedes the command. `check --output <relative-path>` selects a fresh local result directory. Outputs use fresh attempt directories beneath `build/`; an existing output is never silently cleared. Progress and project output go to stderr, while command stdout contains JSON. Failures return nonzero. A pending moderation/visibility result is distinct from failure and from public availability.
 
 GitHub commands use `GH_TOKEN` or `GITHUB_TOKEN`. Provider operations use named `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`, and `CURSEFORGE_API_TOKEN` credentials. The last is the catalog read token, separate from the CurseForge author upload token. Never put tokens in configuration, arguments, or retained plans.
 
@@ -31,11 +31,11 @@ Paths are relative to the caller's root. Target adapters support an existing Min
 
 Checks declare argument arrays and runner membership. They run directly as processes, without shell evaluation. Preserve the project's packaging/remapping, tests, and other gates in those commands. Artifact templates support `{prefix}`, `{version}`, `{key}`, `{game}`, and `{loader}`. Binary, sources, and POM roles must select distinct existing files. Shared source artifacts are not an implicit alias; the current adapter requires target-specific sources when that role is enabled.
 
-Optional security consumes the retained Linux inventories rather than rebuilding them. An exact provided-runtime policy can classify known host advisories while retaining them in the report. Other high/critical findings and detected secrets block qualification. This is not a whole-game security certification. Provider delivery is initially qualified only for the re:form profile; disabled providers require neither project IDs nor credentials.
+Optional security consumes the retained Linux inventories rather than rebuilding them. Its `scannerConfig` points to the caller’s existing scanner settings; `policy` owns exact advisory classification. Release delivery rescans those inventories and the source during its own attempt. An exact provided-runtime policy can classify known host advisories while retaining them in the report. Other high/critical findings and detected secrets block qualification. This is not a whole-game security certification. Provider delivery is initially qualified only for the re:form profile; disabled providers require neither project IDs nor credentials.
 
 ## Records and integrity
 
-[Check results](../schemas/check-result.schema.json) retain the source/tooling commits, trust context, run attempt, configured commands, actual exit statuses, targets, hashes, diagnostics, and omissions. Local, dirty, maintenance, PR, incomplete, and failed results cannot qualify a release.
+[Check results](../schemas/check-result.schema.json) retain the source/tooling commits, trust context, run attempt, configured commands, actual exit statuses, targets, hashes, observed Python/OS/available Java environments, diagnostics, and omissions. A missing Java observation is null, not an assumed compiler version. Local, dirty, maintenance, PR, incomplete, and failed results cannot qualify a release.
 
 [Release manifests](../schemas/release-manifest.schema.json) hash distribution payloads and the source archive. Both checksum files include that manifest; the manifest does not hash itself. Generated and selected notes have separate hashes. An explicitly supplied reviewed notes file is preserved alongside the generated notes. `git-cliff` runs without executable hooks, for the exact checked-out release tag and the caller's configuration.
 

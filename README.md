@@ -4,7 +4,7 @@ Shared build and release procedures for Minecraft mods, with consistent artifact
 
 ## Status
 
-Reusable mod checks, GitHub release preparation, and optional provider delivery share locally callable Python tooling and versioned configuration/results. The implementation is undergoing hosted qualification before its first tooling release and re:form adoption; see [verification](docs/verification.md) for the tested boundary.
+Reusable mod checks, GitHub release preparation, and optional provider delivery share locally callable Python tooling and versioned configuration/results. See [verification](docs/verification.md) for source-bound qualification and adoption coverage.
 
 The design starts from re:form's exercised release procedure. Provider delivery is initially scoped to re:form. Modpacks remain with empack; datapacks and resource packs are deferred.
 

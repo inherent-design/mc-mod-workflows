@@ -49,11 +49,11 @@ def main(argv=None):
     sub.add_parser('validate')
     w=sub.add_parser('wrappers');w.add_argument('--check',action='store_true')
     sub.add_parser('ci-plan')
-    c=sub.add_parser('check');c.add_argument('--runner',required=True);c.add_argument('--profile',default='release',choices=['release','maintenance'])
+    c=sub.add_parser('check');c.add_argument('--runner',required=True);c.add_argument('--profile',default='release',choices=['release','maintenance']);c.add_argument('--output')
     s=sub.add_parser('security');s.add_argument('--report',required=True,type=Path);s.add_argument('--secrets',required=True,type=Path);s.add_argument('--output',required=True,type=Path)
     r=sub.add_parser('release');r.add_argument('tag');r.add_argument('--run-id',type=int);r.add_argument('--stage-only',action='store_true');r.add_argument('--reviewed-notes',type=Path);r.add_argument('--security-report',type=Path)
     d=sub.add_parser('deliver-release');d.add_argument('--directory',required=True);d.add_argument('--security-report',type=Path)
-    pr=sub.add_parser('providers');pr.add_argument('tag');pr.add_argument('--mode',choices=['plan','preflight','publish','reconcile','verify'],default='plan');pr.add_argument('--provider',choices=['all','modrinth','curseforge'],default='all');pr.add_argument('--target')
+    pr=sub.add_parser('providers');pr.add_argument('tag');pr.add_argument('--mode',choices=['plan','preflight','publish','reconcile','verify'],default='plan');pr.add_argument('--provider',choices=['all','modrinth','curseforge'],default='all');pr.add_argument('--target');pr.add_argument('--expected-plan')
     args=p.parse_args(argv);root=args.root.resolve()
     try:
         config=load(root,args.config)
@@ -75,7 +75,7 @@ def main(argv=None):
         elif args.command=='check':
             from .wrappers import apply
             apply(root,config,args.config,True)
-            result=run_checks(root,args.runner,config_path=args.config,profile=args.profile)
+            result=run_checks(root,args.runner,config_path=args.config,profile=args.profile,output=args.output)
         elif args.command=='security':
             from .security import review
             tooling_identity(config)
@@ -85,13 +85,15 @@ def main(argv=None):
             if secrets.get('SchemaVersion')!=2 or not isinstance(secrets.get('Results'),list):raise Refused('Secret scan is incomplete')
             if any(r.get('Secrets') for r in secrets['Results']):result['status']='FAIL'
             result.update(sourceSha=git(root,'rev-parse','HEAD'),run={'id':int(os.environ['GITHUB_RUN_ID']),
-                'attempt':int(os.environ['GITHUB_RUN_ATTEMPT'])},configurationDigest=digest(config),
+                'attempt':int(os.environ['GITHUB_RUN_ATTEMPT'])} if os.environ.get('GITHUB_RUN_ID') else None,configurationDigest=digest(config),
                 reportHashes={'dependencies':__import__('hashlib').sha256(args.report.read_bytes()).hexdigest(),
                               'secrets':__import__('hashlib').sha256(args.secrets.read_bytes()).hexdigest()})
             write_json(args.output.resolve(),result)
         elif args.command=='release':
             from .releasing import select_checks, stage
             from .github_release import ReleaseState, deliver
+            if not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+',args.tag) or args.tag[1:]!=version(root,config):
+                raise Refused('Select a stable tag matching the source version before release downloads')
             api=github(config);selection=select_checks(api,config,git(root,'rev-parse','HEAD'),args.run_id)
             work=beneath(root,'build/mod-workflows/release/'+args.tag)
             # Each attempt gets new scratch; durable remote receipts are never reset.
@@ -117,7 +119,7 @@ def main(argv=None):
             from .contracts import validate
             validate('release-result',result);write_json(work/'release-result.json',result)
             if record and record['state']=='published' and config['providers']['enabled']:
-                subprocess.run(['gh','workflow','run','publish-providers.yml','--repo',api.repository,
+                subprocess.run(['gh','workflow','run','providers.yml','--repo',api.repository,
                     '--ref',config['release']['branch'],'-f','tag='+args.tag,'-f','mode=publish'],check=True)
         elif args.command=='deliver-release':
             from .github_release import ReleaseState, deliver
@@ -137,14 +139,14 @@ def main(argv=None):
             write_json(directory.parent/'delivery/receipt.json',record)
             write_json(directory.parent/'delivery/release-result.json',result)
             if record['state']=='published' and config['providers']['enabled']:
-                subprocess.run(['gh','workflow','run','publish-providers.yml','--repo',api.repository,
+                subprocess.run(['gh','workflow','run','providers.yml','--repo',api.repository,
                     '--ref',config['release']['branch'],'-f','tag='+manifest['tag'],'-f','mode=publish'],check=True)
         else:
             from .provider_commands import run
             directory=beneath(root,'build/provider-promotion/'+args.tag+'/attempt-'+os.environ.get('GITHUB_RUN_ID','local')+'-'+os.environ.get('GITHUB_RUN_ATTEMPT','1'))
-            result=run(root,github(config),args.tag,args.mode,directory,provider_name=args.provider,target=args.target,config_path=args.config)
+            result=run(root,github(config),args.tag,args.mode,directory,provider_name=args.provider,target=args.target,config_path=args.config,expected_plan=args.expected_plan)
         print(json.dumps(result,sort_keys=True))
-        return 1 if result.get('status') in {'failed','FAIL','ERROR','unknown'} else 0
+        return 1 if result.get('status') in {'failed','FAIL','ERROR','unknown'} else (2 if args.command=='providers' and args.mode=='verify' and result.get('status')=='pending' else 0)
     except (Refused,ProviderRefused,HttpFailure,UnknownWrite,OSError,ValueError,KeyError,TypeError,subprocess.CalledProcessError) as error:
         # Only controlled exceptions have display-safe details. A traceback/remote body may contain secrets.
         reason=str(error) if isinstance(error,(Refused,ProviderRefused,HttpFailure,UnknownWrite)) else 'Operation failed; inspect retained inputs and receipts before retrying.'

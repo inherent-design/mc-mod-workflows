@@ -1,6 +1,7 @@
 [tools]
 dprint = "0.51.1"
 actionlint = "1.7.12"
+"aqua:orhun/git-cliff" = "2.14.2"
 
 [tasks.check]
 description = "Check repository documentation, tooling tests, and workflow syntax"

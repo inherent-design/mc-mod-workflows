@@ -112,8 +112,8 @@ def plan(github, settings, tag, directory, *, common_manifest=False):
                 and manifest["project"]["modId"] == "reform"
                 and {r["filename"] for r in manifest["artifacts"]} == expected - {"release-manifest.json"},
                 "Common manifest source or payload roles differ")
-        require(manifest["channel"] == ("beta" if release["prerelease"] else "release"),
-                "Common manifest channel differs; alpha provider publication is not qualified yet")
+        require(release["prerelease"] == (manifest["channel"] != "release"),
+                "Common manifest channel differs from GitHub publication")
         require(manifest["notes"]["selectedSha256"] == hashlib.sha256((release["body"] or "").encode()).hexdigest(),
                 "Release notes changed since inspected manifest")
         for record in manifest["artifacts"]:
@@ -125,7 +125,7 @@ def plan(github, settings, tag, directory, *, common_manifest=False):
     entries = []
     notes = release["body"] or ""
     require(bool(notes.strip()), "Release notes must be inspected and present")
-    channel = "beta" if release["prerelease"] else "release"
+    channel = manifest["channel"] if common_manifest else "beta" if release["prerelease"] else "release"
     for target in targets:
         name = artifact_names(target, tag[1:])["binary"]
         data = (directory / name).read_bytes()

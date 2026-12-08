@@ -53,7 +53,7 @@ jobs:
 '''
     result={'build.yml':build,'release.yml':release}
     if config['providers']['enabled']:
-        result['publish-providers.yml']=base+f'''name: Deliver providers
+        result['providers.yml']=base+f'''name: Deliver providers
 on:
   release:
     types: [published]

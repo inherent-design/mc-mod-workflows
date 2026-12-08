@@ -46,7 +46,7 @@ jobs:
           python-version: '3.13'
       - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db
         with:
-          working_directory: caller
+          working_directory: tooling
           install_args: aqua:orhun/git-cliff
       - name: Resolve configured release capabilities
         id: plan

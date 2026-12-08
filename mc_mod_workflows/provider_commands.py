@@ -1,6 +1,7 @@
 """Explicit re:form legacy/common profiles; unchanged old intent and receipt identities."""
 import json
 import os
+import re
 from pathlib import Path
 from .contracts import validate
 from .io import digest, loads, write_json
@@ -11,8 +12,11 @@ from .providers.provider_state import GithubState
 from .providers.provider_http import HttpFailure
 
 
-def run(root, github, tag, mode, directory, *, provider_name='all', target=None, config_path='mod-workflows.json'):
+def run(root, github, tag, mode, directory, *, provider_name='all', target=None, config_path='mod-workflows.json', expected_plan=None):
+    provider.require(re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+',tag),'Select a stable release tag')
     config=load(root,config_path)
+    from .checking import tooling_identity
+    tool=tooling_identity(config)
     provider.require(config['providers']['enabled'],'Provider delivery is disabled for this project')
     provider.require(config['project']['repository']==github.repository,'Wrong provider repository')
     cfg=config['providers']
@@ -31,10 +35,18 @@ def run(root, github, tag, mode, directory, *, provider_name='all', target=None,
     directory=Path(directory).resolve();directory.mkdir(parents=True,exist_ok=False)
     plan=provider.plan(github,settings,tag,directory,common_manifest=common)
     write_json(directory/'plan.json',plan)
+    if expected_plan is not None:
+        provider.require(digest(plan)==expected_plan,'Plan changed since the read-only job; no provider effects')
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('plan-digest='+digest(plan)+'\n')
     selected=[e for e in plan['entries'] if (provider_name=='all' or e['provider']==provider_name)
               and (target is None or e['target']==target)]
     provider.require(bool(selected),'No exact provider target selected')
-    if mode=='plan':return plan
+    if mode=='plan':
+        write_json(directory/'provider-result.json',validate('provider-result',{'schemaVersion':1,'kind':'providers',
+            'status':'succeeded','operation':'plan','source':{'repository':github.repository,'sha':revision},
+            'tooling':tool,'tag':tag,'intentDigest':digest(plan),'effects':[],'reason':None,'details':'plan.json'}))
+        return plan
     adapters={'modrinth':Modrinth(github.http,os.environ.get('MODRINTH_TOKEN')),
               'curseforge':Curseforge(github.http,os.environ.get('CURSEFORGE_TOKEN'),os.environ.get('CURSEFORGE_API_TOKEN'))}
     state=GithubState(github)
@@ -55,11 +67,11 @@ def run(root, github, tag, mode, directory, *, provider_name='all', target=None,
         except Exception as error:
             # Only our safe typed exceptions carry diagnostic text; never raw API/token bodies.
             from .providers.provider_http import Refused, UnknownWrite
-            result.update(state='held',reason=str(error) if isinstance(error,(Refused,HttpFailure,UnknownWrite))
+            result.update(state='unknown' if isinstance(error,UnknownWrite) else 'held',reason=str(error) if isinstance(error,(Refused,HttpFailure,UnknownWrite))
                           else 'Provider state is incomplete; inspect retained receipt before retry')
         results.append(result)
     write_json(directory/'details.json',{'schemaVersion':1,'mode':mode,'tag':tag,'results':results})
-    status='failed' if any(r['state'] in {'held','rejected','withdrawn'} for r in results) else (
+    status='unknown' if any(r['state']=='unknown' for r in results) else 'failed' if any(r['state'] in {'held','rejected','withdrawn'} for r in results) else (
         'pending' if any(r['state'] not in {'public','verified','ready'} for r in results) else 'succeeded')
     from .checking import tooling_identity
     summary={'schemaVersion':1,'kind':'providers','status':status,'operation':mode,

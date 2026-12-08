@@ -120,6 +120,16 @@ def validate_bundle(root, config, selection, runner, directory):
     return result
 
 
+def generate_notes(root, notes_config, tag):
+    require(re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+',tag)
+            and git(root,'rev-parse','HEAD')==git(root,'rev-parse',tag+'^{commit}')
+            and not git(root,'status','--porcelain'), 'Notes require the exact clean tagged source')
+    data=subprocess.check_output(['git-cliff','--config',str(beneath(root,notes_config,file=True)),
+        '--repository',str(root),'--offline','--no-exec','--current','--strip','all'],cwd=root)
+    require(bool(data.strip()),'git-cliff returned empty notes')
+    return data
+
+
 def stage(root, tag, selection, bundles, output, *, config_path='mod-workflows.json', reviewed_notes=None):
     root, output = Path(root).resolve(), Path(output).resolve()
     config = load(root,config_path)
@@ -156,10 +166,13 @@ def stage(root, tag, selection, bundles, output, *, config_path='mod-workflows.j
         subprocess.run(['git','-C',str(root),'archive','--format=zip',
                         '--prefix='+config['project']['artifactPrefix']+'-'+tag[1:]+'/',sha],stdout=out,check=True)
     payloads.append({'path':name,'filename':name,'role':'source-archive','target':None,**hashes(output/name)})
-    generated = subprocess.check_output(['git-cliff','--config',str(beneath(root,config['release']['notesConfig'],file=True)),
-        '--repository',str(root),'--offline','--no-exec','--current','--strip','all'],cwd=root)
-    require(bool(generated.strip()),'git-cliff returned empty notes')
-    selected = Path(reviewed_notes).read_bytes() if reviewed_notes else generated
+    generated = generate_notes(root,config['release']['notesConfig'],tag)
+    if reviewed_notes:
+        path=Path(reviewed_notes)
+        require(path.is_file() and not path.is_symlink() and path.stat().st_size<=1024*1024,
+                'Reviewed notes must be a bounded ordinary file')
+        with path.open('rb') as stream:selected=stream.read(1024*1024+1)
+    else:selected=generated
     require(bool(selected.strip()) and len(selected)<=1024*1024,'Notes are empty or oversized')
     (output/'generated-notes.md').write_bytes(generated)
     (output/'selected-notes.md').write_bytes(selected)

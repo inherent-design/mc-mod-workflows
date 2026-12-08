@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import platform
 from pathlib import Path, PurePosixPath
 import shutil
 import stat
@@ -111,6 +112,23 @@ def inventory_names(config, selected_targets, selected_version):
                    for rule in config["security"]["inventories"] for target in selected_targets})
 
 
+def observed_environment(config,env):
+    java=[]
+    for requested in config['checks']['java']:
+        homes=[env.get('JAVA_HOME_'+requested+'_X64'),env.get('JAVA_HOME_'+requested+'_ARM64')]
+        home=next((h for h in homes if h),None)
+        observed=None
+        if home:
+            try:
+                command=Path(home)/'bin'/('java.exe' if os.name=='nt' else 'java')
+                probe=subprocess.run([str(command),'-version'],capture_output=True,text=True,timeout=10)
+                if probe.returncode==0:observed=(probe.stderr or probe.stdout).strip()[:4096]
+            except (OSError,subprocess.TimeoutExpired):pass
+        java.append({'requested':requested,'observed':observed})
+    return {'python':platform.python_version(),'system':platform.system(),'release':platform.release(),
+            'machine':platform.machine(),'java':java}
+
+
 def run_checks(root, runner, *, config_path="mod-workflows.json", output=None,
                profile="release", env=None):
     root = Path(root).resolve()
@@ -128,6 +146,7 @@ def run_checks(root, runner, *, config_path="mod-workflows.json", output=None,
               "tooling": tool, "configurationDigest": digest(config), "runner": runner,
               "profile": profile, "version": selected_version, "targets": selected_targets,
               "checks": [], "artifacts": [], "inventories": [], "diagnostics": [],
+              "environment":observed_environment(config,env),
               "omissions": ["Build/package checks do not establish native, GPU, gameplay, or audible qualification."]}
     failed = False
     for step in config["checks"]["steps"]:

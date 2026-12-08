@@ -226,6 +226,42 @@ class Planning(unittest.TestCase):
                 self.assertEqual(len(required), int(entry['metadata']['loaders'] == ['fabric']))
         self.assertEqual(self.github.source.call_args_list[0].args[1], 'f' * 40)
 
+    def test_common_profile_missing_manifest_refuses_instead_of_legacy_downgrade(self):
+        with self.assertRaisesRegex(Refused,'incomplete'):
+            publish.plan(self.github,self.settings,'v1.2.3',self.directory,common_manifest=True)
+
+    def test_common_alpha_manifest_preserves_explicit_channel_and_payload_hashes(self):
+        from mc_mod_workflows.io import digest
+        targets=load_targets(ROOT)
+        rows=[]
+        for t in targets:
+            for role,name in artifact_names(t,'1.2.3').items():
+                data=self.files[name]
+                rows.append({'path':name,'filename':name,'role':role,'target':t['project'],
+                    'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'sha512':hashlib.sha512(data).hexdigest()})
+        name='reform-1.2.3-source.zip';data=self.files[name]
+        rows.append({'path':name,'filename':name,'role':'source-archive','target':None,'size':len(data),
+                     'sha256':hashlib.sha256(data).hexdigest(),'sha512':hashlib.sha512(data).hexdigest()})
+        manifest={'schemaVersion':1,'kind':'mod-release','project':{'repository':self.github.repository,
+            'displayName':'re:form','modId':'reform','artifactPrefix':'reform'},
+            'source':{'repository':self.github.repository,'sha':'f'*40},
+            'tooling':{'repository':'inherent-design/mc-mod-workflows','sha':'a'*40,'version':'test'},
+            'version':'1.2.3','tag':'v1.2.3','channel':'alpha','configurationDigest':'b'*64,
+            'checks':{'runId':1,'runAttempt':1,'artifactIds':[55]},
+            'targets':[{'key':t['project'],'game':t['minecraftVersion'],'loader':t['loader'],'java':t['java'],
+                        'factsDigest':digest(t)} for t in targets],'artifacts':rows,
+            'notes':{'generatedSha256':hashlib.sha256(self.release['body'].encode()).hexdigest(),
+                'selectedSha256':hashlib.sha256(self.release['body'].encode()).hexdigest(),'source':'generated'},
+            'qualificationOmissions':['Synthetic remote transport control; no provider writes.']}
+        self.files['release-manifest.json']=json.dumps(manifest).encode()
+        for algorithm,filename in [('sha256','SHA256SUMS'),('sha512','SHA512SUMS')]:
+            self.files[filename]=''.join(hashlib.new(algorithm,data).hexdigest()+'  '+n+'\n'
+                for n,data in sorted(self.files.items()) if not n.endswith('SUMS')).encode()
+        self.release.update(prerelease=True,assets=[{'name':n,'state':'uploaded','size':len(d),
+             'browser_download_url':'https://github.com/exact/'+n} for n,d in self.files.items()])
+        result=publish.plan(self.github,self.settings,'v1.2.3',self.directory,common_manifest=True)
+        self.assertEqual({e['metadata'].get('version_type',e['metadata'].get('releaseType')) for e in result['entries']},{'alpha'})
+
     def test_asset_corruption_cannot_reach_publication(self):
         name = next(n for n in self.files if n.endswith('.jar'))
         self.files[name] += b'corrupt'
