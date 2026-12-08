@@ -2,16 +2,11 @@
 
 ## Current coverage
 
-The bootstrap provides repository documentation checks and a Linux Check workflow. Initial source `3cc805e` passed the local checks and [hosted Check](https://github.com/inherent-design/mc-mod-workflows/actions/runs/47633611397). The [Check history](https://github.com/inherent-design/mc-mod-workflows/actions/workflows/check.yml) records later source-bound executions. Reusable mod workflows, configuration/result schemas, provider extraction, and consumer adoption remain unimplemented.
+The implementation has 85 passing local tests: configuration and target shapes, real child-process failures and diagnostics, ZIP/POM packaging, exact check selection, digest and run-attempt changes, cross-runner input validation, wrapper pin agreement, and simulated publication recovery. Tests use real temporary Git/files/processes where applicable and simulated GitHub/provider responses for remote write faults. No provider upload was performed by those tests.
 
-| Check                                | Observed result                                                     |
-| ------------------------------------ | ------------------------------------------------------------------- |
-| Markdown formatting and inline links | Pass; ten documents and 32 local links                              |
-| Offline checker regression tests     | Nine passed on local Python 3.15.2 and hosted Python 3.13           |
-| Workflow syntax                      | actionlint passed locally and in the hosted Check                   |
-| Product or consumer execution        | Not selected; no mod build, native run, release, or provider upload |
+Three reusable workflows pass actionlint locally. Hosted shared calls, the first tooling release, and actual re:form adoption are not yet qualified. Local test success does not establish these later boundaries.
 
-The current checker verifies inline relative Markdown destinations and heading anchors without reading outside the repository. Regression fixtures cover valid links, missing paths/headings, duplicate heading slugs, excluded generated trees, and an escaping destination. It does not validate all CommonMark constructs, external websites, rendered layout, or the meaning of prose.
+Documentation checks verify inline relative destinations and heading anchors, without fetching websites or establishing prose accuracy, rendered layout, or every CommonMark construct.
 
 ## Baseline evidence
 

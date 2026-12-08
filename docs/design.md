@@ -1,8 +1,8 @@
 # Workflow standard
 
-This is the intended mod workflow contract. Only this repository's development checks are implemented. Configuration/result schemas and reusable mod workflows must be defined and tested before adoption.
+This is the shared mod workflow contract. Versioned configuration/results and reusable entries are implemented; [verification](verification.md) identifies their tested scope.
 
-[Implementation and release readiness](implementation.md) specifies the planned entry points, execution identities, result boundaries, and staged acceptance. The existing release procedure is a baseline to extract, not evidence that those common records already exist.
+[Implementation and release readiness](implementation.md) specifies the entry points, execution identities, result boundaries, and staged acceptance. The existing release procedure is a baseline to extract, not evidence that those common records already exist.
 
 ## Procedure
 
@@ -45,7 +45,7 @@ Use stable machine target keys and derive names from the actual project/version/
 
 Do not duplicate the handwritten target matrix in another configuration. The release manifest is generated from target owners and inspected files. Bind the manifest's integrity without recursive self-hashing. Current tooling may process old release data without executing its scripts; use that release's original config/target facts when constructing intent.
 
-Common records are `check-result.json`, `release-manifest.json`, `release-result.json`, and, when selected, `provider-result.json`. Version their schemas and define absence, unknown fields, statuses, exit behavior, and migration. Preserve check-level results and actual omissions. Human output derives from these records; progress belongs off JSON stdout. These filenames name planned interfaces, not existing outputs of the bootstrap checks.
+Common records are `check-result.json`, `release-manifest.json`, `release-result.json`, and, when selected, `provider-result.json`. Version their schemas and define absence, unknown fields, statuses, exit behavior, and migration. Preserve check-level results and actual omissions. Human output derives from these records; progress belongs off JSON stdout. These records are emitted by the shared commands; repository self-checks remain a separate lane.
 
 ## Shared entry points
 

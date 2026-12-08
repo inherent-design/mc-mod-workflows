@@ -1,0 +1,505 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/inherent-design/mc-mod-workflows/blob/main/schemas/mod-workflows.schema.json",
+  "title": "mod-workflows",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "modId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "artifactPrefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        }
+      },
+      "required": [
+        "repository",
+        "displayName",
+        "modId",
+        "artifactPrefix"
+      ],
+      "additionalProperties": false
+    },
+    "tooling": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "const": "inherent-design/mc-mod-workflows"
+        },
+        "sha": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "required": [
+        "repository",
+        "sha"
+      ],
+      "additionalProperties": false
+    },
+    "version": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\\\:\\x00]+$"
+        },
+        "format": {
+          "enum": [
+            "properties",
+            "json"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "file",
+        "format",
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "targets": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "minecraft-matrix-v1"
+            },
+            "matrix": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            },
+            "pins": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            }
+          },
+          "required": [
+            "format",
+            "matrix",
+            "pins"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "properties-target-v1"
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            },
+            "gameKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "java": {
+              "type": "integer",
+              "minimum": 17,
+              "maximum": 99
+            },
+            "loader": {
+              "enum": [
+                "fabric",
+                "neoforge"
+              ]
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[a-z0-9_-]+$"
+            }
+          },
+          "required": [
+            "format",
+            "file",
+            "gameKey",
+            "java",
+            "loader",
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "resolved-v1"
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            }
+          },
+          "required": [
+            "format",
+            "file"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "runners": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^(ubuntu-24\\.04|windows-2025|macos-15(-intel)?)$"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "java": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^[0-9]+$"
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "python": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^3\\.[0-9]+$"
+        },
+        "node": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[0-9]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mise": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "maxItems": 64,
+                "minItems": 1
+              },
+              "runners": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^(ubuntu-24\\.04|windows-2025|macos-15(-intel)?)$"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "argv",
+              "runners"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 64,
+          "minItems": 1
+        },
+        "artifacts": {
+          "type": "object",
+          "properties": {
+            "binary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            },
+            "sources": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            },
+            "pom": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            }
+          },
+          "required": [
+            "binary"
+          ],
+          "additionalProperties": false
+        },
+        "retentionDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^[^\\\\:\\x00]+$"
+          },
+          "maxItems": 32,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "runners",
+        "java",
+        "python",
+        "node",
+        "mise",
+        "steps",
+        "artifacts",
+        "retentionDays",
+        "diagnostics"
+      ],
+      "additionalProperties": false
+    },
+    "security": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "const": false
+            }
+          },
+          "required": [
+            "enabled"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "policy": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            },
+            "inventoryRoot": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            },
+            "inventories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[^\\\\:\\x00]+$"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "enabled",
+            "policy",
+            "inventoryRoot",
+            "inventories"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[A-Za-z0-9_./-]+$"
+        },
+        "workflow": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[A-Za-z0-9_-]+\\.yml$"
+        },
+        "mode": {
+          "enum": [
+            "draft",
+            "publish"
+          ]
+        },
+        "channel": {
+          "enum": [
+            "release",
+            "beta",
+            "alpha"
+          ]
+        },
+        "notesConfig": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\\\:\\x00]+$"
+        }
+      },
+      "required": [
+        "branch",
+        "workflow",
+        "mode",
+        "channel",
+        "notesConfig"
+      ],
+      "additionalProperties": false
+    },
+    "providers": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "const": false
+            }
+          },
+          "required": [
+            "enabled"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "profile": {
+              "const": "reform-v2"
+            },
+            "config": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
+            },
+            "legacyTags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+              },
+              "maxItems": 32,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "enabled",
+            "profile",
+            "config",
+            "legacyTags"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "project",
+    "tooling",
+    "version",
+    "targets",
+    "checks",
+    "security",
+    "release",
+    "providers"
+  ],
+  "additionalProperties": false
+}

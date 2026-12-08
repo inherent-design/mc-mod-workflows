@@ -11,3 +11,10 @@ GitHub Actions, mise, dprint, and actionlint retain their upstream licenses.
 Their executable distributions are referenced as tools, not bundled here.
 Metadata and workflow studies do not import other projects' code, assets,
 product claims, or publication authority.
+
+mc_mod_workflows/providers/, mc_mod_workflows/security.py, and the provider
+regression tests adapt the Apache-2.0 release tools from inherent-design/reform
+at commit da5b5b3a05a8c57bf603eecaa7397d81b9692973. The original copyright
+remains with inherent.design contributors. The re:form provider profile and
+historical recovery witness remain product-specific; they are not generic
+Minecraft compatibility rules.

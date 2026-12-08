@@ -1,6 +1,6 @@
 # Repository instructions
 
-Build a shared procedure for Minecraft mods. Follow the current contracts in [design](docs/design.md) and keep implemented behavior separate from planned reusable workflows. The README owns discovery, development owns commands, adoption owns rollout, and verification owns tested observations. Personal intents and checkpoints belong in Moment, outside this repository.
+Build a shared procedure for Minecraft mods. Follow the current contracts in [design](docs/design.md) and keep implemented behavior separate from unqualified rollout claims. The README owns discovery, development owns commands, adoption owns rollout, and verification owns tested observations. Personal intents and checkpoints belong in Moment, outside this repository.
 
 Keep the main checkout at `~/production/mc/mc-mod-workflows/main`. Place new task worktrees beside `main` under `~/production/mc/mc-mod-workflows/`, using descriptive names. Preserve active work and recovery references, and verify completion before pruning finished branches or checkouts.
 

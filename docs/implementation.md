@@ -1,12 +1,12 @@
 # Implementation and release readiness
 
-Repository checks work; shared mod workflows do not exist yet. This plan defines what must be implemented and qualified before replacing a mod's pipeline. [Design](design.md) owns the procedure, and [verification](verification.md) owns observed coverage.
+The shared workflows and local commands implement the contracts below. Hosted qualification, release, and consumer adoption remain distinct acceptance boundaries. [Design](design.md) owns the procedure, and [verification](verification.md) owns observed coverage.
 
 ## Public entry points
 
 Keep three reusable workflows backed by the same locally callable Python implementation:
 
-| Planned entry   | Responsibility                                                                               | Credentials                                                       |
+| Entry           | Responsibility                                                                               | Credentials                                                       |
 | --------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `build.yml`     | Configured checks, distributions, failure diagnostics, and checked source/artifact facts     | Read-only; no publishing tokens                                   |
 | `release.yml`   | Select exact checks, compare runner outputs, and stage or prepare a draft without rebuilding | Read access for selection; write access only for selected effects |
@@ -16,7 +16,7 @@ The existing `check.yml` checks this repository. Keep it separate and do not add
 
 ## Configuration and execution identity
 
-Use `mod-workflows.json` as the proposed nonsecret configuration. Reference existing target, version, dependency, and security owners rather than copying their values. Preserve re:form's `release-providers.json` and its IDs.
+Use `mod-workflows.json` as the nonsecret configuration. Reference existing target, version, dependency, and security owners rather than copying their values. Preserve re:form's `release-providers.json` and its IDs.
 
 | Section           | Required meaning                                                                                                                       |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ Pass named secrets only where used. Keep one concurrency owner per lane; a reusa
 
 ## Result contracts
 
-Implement schemas, validators, complete examples, and negative fixtures for these records before adoption:
+The checked-in schemas and validators define these records; negative fixtures cover their input and recovery boundaries:
 
 | Record                  | Required facts                                                                                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

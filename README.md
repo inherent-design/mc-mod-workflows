@@ -4,7 +4,7 @@ Shared build and release procedures for Minecraft mods, with consistent artifact
 
 ## Status
 
-This repository is bootstrapped. Documentation checks, Markdown formatting, workflow validation, and a hosted Check workflow are available. Reusable mod build, release, and provider workflows are planned; no mod has adopted them yet.
+Reusable mod checks, GitHub release preparation, and optional provider delivery share locally callable Python tooling and versioned configuration/results. The implementation is undergoing hosted qualification before its first tooling release and re:form adoption; see [verification](docs/verification.md) for the tested boundary.
 
 The design starts from re:form's exercised release procedure. Provider delivery is initially scoped to re:form. Modpacks remain with empack; datapacks and resource packs are deferred.
 
@@ -23,7 +23,8 @@ These checks inspect this repository. They do not build a mod, launch Minecraft,
 ## Read the design
 
 - [Workflow standard](docs/design.md): build, qualification, release, artifact names, and recovery contracts.
-- [Implementation and release readiness](docs/implementation.md): missing contracts and acceptance before adoption.
+- [Implementation and release readiness](docs/implementation.md): implementation boundaries and acceptance before adoption.
+- [Configuration and commands](docs/reference.md): schemas, local commands, records, and recovery.
 - [Adoption](docs/adoption.md): staged extraction and consumer review.
 - [Verification](docs/verification.md): executed checks and remaining qualification.
 - [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).

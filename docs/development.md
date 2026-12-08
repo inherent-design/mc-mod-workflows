@@ -14,17 +14,17 @@ Trust permits the inspected local mise configuration to run. Installing tools ma
 
 ## Commands
 
-| Command                    | Effect                                                                |
-| -------------------------- | --------------------------------------------------------------------- |
-| `mise run check`           | Run documentation, checker tests, and workflow syntax checks          |
-| `mise run check:docs`      | Check Markdown formatting and inline local link destinations/headings |
-| `mise run format:markdown` | Rewrite Markdown formatting                                           |
-| `mise run test`            | Run local checker regression fixtures                                 |
-| `mise run check:ci`        | Validate workflow syntax with actionlint                              |
+| Command                    | Effect                                                                       |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| `mise run check`           | Run documentation, checker tests, and workflow syntax checks                 |
+| `mise run check:docs`      | Check Markdown formatting and inline local link destinations/headings        |
+| `mise run format:markdown` | Rewrite Markdown formatting                                                  |
+| `mise run test`            | Run local contract, file/process, selection, and simulated recovery fixtures |
+| `mise run check:ci`        | Validate workflow syntax with actionlint                                     |
 
 Run `python3 tools/check_docs.py` to check local destinations without installing formatting tools. It reads repository Markdown and reports missing files, missing headings, or destinations outside the repository. It does not fetch external links or prove API examples, prose accuracy, rendered layout, or full CommonMark parsing.
 
-The hosted Check workflow runs the same checks on Linux with Python 3.13. Local checks on another interpreter do not establish a separate Windows or macOS qualification. No shared mod workflow is callable yet.
+The hosted Check workflow runs the same checks on Linux with Python 3.13. Local checks on another interpreter do not establish a separate Windows or macOS qualification. Reusable mod entries call the same Python implementation described in [the command reference](reference.md). Hosted fixture and consumer runs have their own recorded scope.
 
 ## Change boundaries
 

@@ -1,0 +1,178 @@
+name: Mod checks
+on:
+  workflow_call:
+    inputs:
+      tooling-sha:
+        type: string
+        required: true
+      config:
+        type: string
+        default: mod-workflows.json
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      runners: ${{ steps.plan.outputs.runners }}
+      java: ${{ steps.plan.outputs.java }}
+      python: ${{ steps.plan.outputs.python }}
+      node: ${{ steps.plan.outputs.node }}
+      mise: ${{ steps.plan.outputs.mise }}
+      retention: ${{ steps.plan.outputs.retention }}
+      security: ${{ steps.plan.outputs.security }}
+    env:
+      PYTHONPATH: ${{ github.workspace }}/tooling
+      CONFIG_PATH: ${{ inputs.config }}
+    steps:
+      - name: Validate immutable tooling reference
+        shell: bash
+        env:
+          TOOLING_SHA: ${{ inputs.tooling-sha }}
+        run: '[[ "$TOOLING_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$TOOLING_SHA" != 0000000000000000000000000000000000000000 ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: caller
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: inherent-design/mc-mod-workflows
+          ref: ${{ inputs.tooling-sha }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - id: plan
+        run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" ci-plan
+  check:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.plan.outputs.runners) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: ${{ github.workspace }}/tooling
+      CONFIG_PATH: ${{ inputs.config }}
+    steps:
+      - name: Validate immutable tooling reference
+        shell: bash
+        env:
+          TOOLING_SHA: ${{ inputs.tooling-sha }}
+        run: '[[ "$TOOLING_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$TOOLING_SHA" != 0000000000000000000000000000000000000000 ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: caller
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: inherent-design/mc-mod-workflows
+          ref: ${{ inputs.tooling-sha }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        if: fromJSON(needs.plan.outputs.java) != ''
+        with:
+          distribution: temurin
+          java-version: ${{ fromJSON(needs.plan.outputs.java) }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ fromJSON(needs.plan.outputs.python) }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        if: fromJSON(needs.plan.outputs.node) != null
+        with:
+          node-version: ${{ fromJSON(needs.plan.outputs.node) }}
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        if: fromJSON(needs.plan.outputs.java) != ''
+        with:
+          cache-provider: enhanced
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db
+        if: fromJSON(needs.plan.outputs.mise) != ''
+        with:
+          working_directory: caller
+          install_args: ${{ fromJSON(needs.plan.outputs.mise) }}
+      - name: Check caller and retain actual results
+        shell: bash
+        env:
+          CHECK_RUNNER: ${{ matrix.os }}
+        run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" check --runner "$CHECK_RUNNER"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: check-${{ matrix.os }}
+          path: caller/build/mod-workflows/${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: ${{ fromJSON(needs.plan.outputs.retention) }}
+  security:
+    needs: [plan, check]
+    if: fromJSON(needs.plan.outputs.security)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: ${{ github.workspace }}/tooling
+      CONFIG_PATH: ${{ inputs.config }}
+    steps:
+      - name: Validate immutable tooling reference
+        shell: bash
+        env:
+          TOOLING_SHA: ${{ inputs.tooling-sha }}
+        run: '[[ "$TOOLING_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$TOOLING_SHA" != 0000000000000000000000000000000000000000 ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: caller
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: inherent-design/mc-mod-workflows
+          ref: ${{ inputs.tooling-sha }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: check-ubuntu-24.04
+          path: checked
+      - name: Report resolved dependency vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          version: v0.76.2
+          scan-type: fs
+          scan-ref: checked/inventories
+          scanners: vuln
+          exit-code: '0'
+          format: json
+          output: dependencies.json
+      - name: Scan caller source for secrets
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          skip-setup-trivy: true
+          scan-type: fs
+          scan-ref: caller
+          scanners: secret
+          exit-code: '1'
+          format: json
+          output: secrets.json
+      - name: Review original ownership policy
+        run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" security --report dependencies.json --secrets secrets.json --output security-review.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: security-review
+          path: |
+            dependencies.json
+            security-review.json
+            secrets.json
+          if-no-files-found: error
+          retention-days: ${{ fromJSON(needs.plan.outputs.retention) }}
