@@ -77,13 +77,12 @@ def main(argv=None):
             apply(root,config,args.config,True)
             result=run_checks(root,args.runner,config_path=args.config,profile=args.profile,output=args.output)
         elif args.command=='security':
-            from .security import review
+            from .security import review, secret_findings
             tooling_identity(config)
             result=review(read_json(args.report,32*1024*1024),read_json(beneath(root,config['security']['policy'],file=True)),
                           inventory_names(config,targets(root,config),version(root,config)))
             secrets=read_json(args.secrets,32*1024*1024)
-            if secrets.get('SchemaVersion')!=2 or not isinstance(secrets.get('Results'),list):raise Refused('Secret scan is incomplete')
-            if any(r.get('Secrets') for r in secrets['Results']):result['status']='FAIL'
+            if secret_findings(secrets):result['status']='FAIL'
             result.update(sourceSha=git(root,'rev-parse','HEAD'),run={'id':int(os.environ['GITHUB_RUN_ID']),
                 'attempt':int(os.environ['GITHUB_RUN_ATTEMPT'])} if os.environ.get('GITHUB_RUN_ID') else None,configurationDigest=digest(config),
                 reportHashes={'dependencies':__import__('hashlib').sha256(args.report.read_bytes()).hexdigest(),

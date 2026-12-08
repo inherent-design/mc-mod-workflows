@@ -104,3 +104,23 @@ def summary(result):
                          f"{sum(f['disposition'] == 'provided-advisory' for f in rows)} |")
         lines.append("")
     return "\n".join(lines)
+
+
+def secret_findings(report):
+    """Trivy omits Results for a completed empty scan; absence is not a malformed row."""
+    if (not isinstance(report, dict) or type(report.get('SchemaVersion')) is not int
+            or report['SchemaVersion'] != 2 or report.get('ArtifactType') not in {'repository','filesystem'}
+            or not isinstance(report.get('ArtifactName'),str) or not report['ArtifactName']
+            or not isinstance(report.get('CreatedAt'),str) or not report['CreatedAt']):
+        raise ValueError('Secret scan report header is incomplete')
+    results=report.get('Results',[])
+    if not isinstance(results,list):raise ValueError('Secret scan results must be an array')
+    findings=[]
+    for row in results:
+        if not isinstance(row,dict) or row.get('Class')!='secret' or not isinstance(row.get('Secrets'),list):
+            raise ValueError('Secret scan contains an unsupported/incomplete result row')
+        for finding in row['Secrets']:
+            if not isinstance(finding,dict) or not all(isinstance(finding.get(k),str) and finding[k] for k in ['RuleID','Category','Severity']):
+                raise ValueError('Secret scan finding identity is incomplete')
+            findings.append(finding)
+    return findings
