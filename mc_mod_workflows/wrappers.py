@@ -1,7 +1,7 @@
 """One configured pin renders both literal reusable uses and executable checkout inputs."""
 import json
 from .io import Refused
-from .project import providers_on_publication
+from .project import providers_on_publication, provider_secret_names
 
 
 def render(config, config_path='mod-workflows.json'):
@@ -114,12 +114,11 @@ jobs:
       provider: ${{{{ inputs.provider || 'all' }}}}
       target: ${{{{ inputs.target || '' }}}}
 '''
-        names = (['MODRINTH_TOKEN'] if 'modrinth' in platforms else []) + (
-            ['CURSEFORGE_TOKEN','CURSEFORGE_API_TOKEN'] if 'curseforge' in platforms else [])
+        names = provider_secret_names(config)
         if not providers_on_publication(config):
             result['providers.yml'] = result['providers.yml'].replace('  release:\n    types: [published]\n', '')
         result['providers.yml'] += '    secrets:\n' + ''.join(
-            '      '+name+': ${{ secrets.'+name+' }}\n' for name in names)
+            '      '+name+': ${{ secrets.'+source+' }}\n' for name, source in names.items())
         result['providers.yml'] = result['providers.yml'].replace(
             'options: [all, modrinth, curseforge]', 'options: '+json.dumps(['all']+sorted(platforms)))
     return result

@@ -30,6 +30,10 @@ Live release delivery requires a fresh same-source security report from its own 
 
 GitHub commands use `GH_TOKEN` or `GITHUB_TOKEN`. Provider operations use named `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`, and `CURSEFORGE_API_TOKEN` credentials. The last is the catalog read token, separate from the CurseForge author upload token. Never put tokens in configuration, arguments, or retained plans.
 
+A caller whose organization uses different secret names can declare `providers.secretNames`, for example, `"secretNames": {"CURSEFORGE_API_TOKEN": "CURSEFORGE_API_KEY"}`. Keys are the selected credential roles above; values are GitHub secret identifiers, never token values or expressions. Generated wrappers bind those named caller secrets to the reusable workflow's fixed inputs. There is no automatic alias or fallback. Bindings for disabled platforms, unknown roles, reserved `GITHUB_` names, and malformed identifiers refuse. Local CLI invocations continue to use the canonical environment variables; this mapping does not read organization secrets from a terminal.
+
+Every non-plan provider invocation checks required credentials for all selected providers before initializing write state or entering an upload. A missing catalog credential cannot produce a partly uploaded batch merely because another provider's token was present. Previously recorded effects remain intact; select a provider explicitly when only that platform is ready.
+
 ## Configuration owners
 
 Paths are relative to the caller's root. Target adapters support an existing Minecraft matrix plus a TOML pin owner, a single target from properties, or a resolved target-data file. Each target has a stable key, game, loader, Java version, and resolved-facts digest. Only actually selected targets appear in the results.
@@ -44,9 +48,9 @@ Optional security consumes the retained Linux inventories rather than rebuilding
 
 [Release manifests](../schemas/release-manifest.schema.json) hash distribution payloads and the source archive. Both checksum files include that manifest; the manifest does not hash itself. Generated and selected notes have separate hashes. An explicitly supplied reviewed notes file is preserved alongside the generated notes. `git-cliff` runs without executable hooks, for the exact checked-out release tag and the caller's configuration.
 
-For exact local reproduction of the Linux-hosted source ZIP, invoke staging with `TZ=UTC`, for example, `TZ=UTC python -m mc_mod_workflows --root <caller> release v1.2.3 --stage-only`. Replace the caller path and tag with the selected clean source. Git's ZIP DOS timestamps inherit the process time zone; identical file contents can otherwise produce different archive bytes. Keep the published archive and checksums unchanged.
+Staging and tooling-source packaging normalize Git ZIP timestamps to UTC. For a manual byte-for-byte `git archive` comparison, use `TZ=UTC`; the ZIP DOS timestamps otherwise inherit the operator's time zone. This correction preserves the Linux-hosted archive convention and never selects replacing a published archive.
 
-[Release results](../schemas/release-result.schema.json) and [provider results](../schemas/provider-result.schema.json) identify the attempted operation and effects. GitHub release and provider receipts live in distinct paths on the caller's `provider-publications` branch. Updates use compare-and-swap plus read-back. Keep this branch: Actions artifact expiry must not erase write history.
+[Release results](../schemas/release-result.schema.json) and [provider results](../schemas/provider-result.schema.json) identify the attempted operation and effects. GitHub release and provider receipts live in distinct paths on the caller's `provider-publications` branch. Updates preserve server-side compare-and-swap, then verify the exact blob at the immutable commit acknowledged by the write. A stale mutable-branch read cannot serve as that write confirmation. Missing or conflicting acknowledgements, commit contents, or blob identities refuse further effects; an uncertain write is not retried. Keep this branch: Actions artifact expiry must not erase write history.
 
 ## Recover an interrupted operation
 

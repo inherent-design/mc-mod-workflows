@@ -62,12 +62,14 @@ class GithubState:
             raise Refused("Publication key must be a SHA-256 identity")
         return "publications/" + key + ".json"
 
-    def read(self, key):
+    def read(self, key, *, ref=None):
         path = self.path(key)
+        if ref is not None and not re.fullmatch(r"[a-f0-9]{40}", ref):
+            raise Refused("Receipt read-back requires the acknowledged immutable commit")
         try:
-            value = self.github.api(f"contents/{path}?ref={self.branch}")
+            value = self.github.api(f"contents/{path}?ref={ref or self.branch}")
         except HttpFailure as error:
-            if error.status == 404:
+            if error.status == 404 and ref is None:
                 # A missing branch/authentication must not masquerade as an empty ledger.
                 self.github.api("git/ref/heads/" + self.branch)
                 return None, None
@@ -82,12 +84,27 @@ class GithubState:
         if expected is not None:
             payload["sha"] = expected
         try:
-            self.github.api("contents/" + self.path(key), "PUT", payload)
+            acknowledgement = self.github.api("contents/" + self.path(key), "PUT", payload)
         except HttpFailure as error:
             if error.status in {409, 422}:
                 raise Refused("Another attempt changed publication state; reconcile without uploading") from None
             raise
-        observed, revision = self.read(key)
-        if canonical(observed) != canonical(value):
-            raise Refused("Publication receipt read-back differs; no further upload is permitted")
+        if not isinstance(acknowledgement, dict):
+            raise Refused("Publication receipt acknowledgement is incomplete; reconcile before uploading")
+        commit_info = acknowledgement.get("commit")
+        content = acknowledgement.get("content")
+        if not isinstance(commit_info, dict) or not isinstance(content, dict):
+            raise Refused("Publication receipt acknowledgement is incomplete; reconcile before uploading")
+        commit = commit_info.get("sha")
+        blob = content.get("sha")
+        if (not isinstance(commit, str) or not re.fullmatch(r"[a-f0-9]{40}", commit)
+                or not isinstance(blob, str) or not re.fullmatch(r"[a-f0-9]{40}", blob)
+                or content.get("path") != self.path(key)):
+            raise Refused("Publication receipt acknowledgement is incomplete; reconcile before uploading")
+        # Read our acknowledged write, not a mutable branch view that can lag it.
+        # The returned blob remains the expected revision for the next server-side CAS.
+        observed, revision = self.read(key, ref=commit)
+        if revision != blob or canonical(observed) != canonical(value):
+            raise Refused("Publication receipt read-back differs; no further upload is permitted",
+                          {"acknowledgedCommit": commit, "expectedBlob": blob, "observedBlob": revision})
         return revision

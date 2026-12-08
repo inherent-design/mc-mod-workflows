@@ -13,7 +13,8 @@ version=(root/'VERSION').read_text().strip()
 out=root/'build/tooling-source';out.mkdir(parents=True,exist_ok=False)
 name=f'mc-mod-workflows-{version}-source.zip'
 with (out/name).open('xb') as stream:
-    subprocess.run(['git','archive','--format=zip','--prefix=mc-mod-workflows-'+version+'/',sha],cwd=root,stdout=stream,check=True)
+    subprocess.run(['git','archive','--format=zip','--prefix=mc-mod-workflows-'+version+'/',sha],
+                   cwd=root,stdout=stream,check=True,env={**os.environ,'TZ':'UTC'})
 data=(out/name).read_bytes()
 record={'schemaVersion':1,'kind':'tooling-check','repository':os.environ['GITHUB_REPOSITORY'],'sourceSha':sha,
         'runId':int(os.environ['GITHUB_RUN_ID']),'runAttempt':int(os.environ['GITHUB_RUN_ATTEMPT']),

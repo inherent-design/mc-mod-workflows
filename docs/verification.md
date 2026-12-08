@@ -10,6 +10,12 @@ An actual [standalone maintenance caller](https://github.com/inherent-design/mc-
 
 Re:form's local inventory-only exercise at source `79f0b186a9fa8f58a4899f934e7f1ed932b97e3d` ran its original task successfully and retained five inventories with no artifacts. Its actual Trivy review reported 56 known host advisories, zero blockers, and zero secrets. This local maintenance result cannot qualify release promotion.
 
+## Provider-failure correction
+
+The selected maintenance source passes 131 local tests. Its new controls first reproduced the receipt refusal with a stale branch read, refusal of an explicit catalog-secret binding, and time-zone-dependent source ZIP bytes. The corrections verify receipt contents at the acknowledged immutable commit, support explicit caller secret names, preflight all selected credential roles before uploads, and normalize archives to UTC.
+
+Negative controls retain CAS conflicts, changed metadata/blob identity, malformed acknowledgements, uncertain writes without retry, disabled-provider bindings, and expression/value input. Both mod and historical re:form profiles use the same binding contract. This is simulated service qualification. The original failed GitHub read responses were not retained, so a stale branch response is a demonstrated implementation vulnerability, not a proven diagnosis of the historical server responses. Hosted patch qualification and actual corrected re:form provider delivery remain pending.
+
 ## Consumer contract checks
 
 The suite covers configuration/target shapes, child-process failures and retained diagnostics, ZIP/POM packaging, exact run/attempt/digest selection, wrappers, security thresholds/expiry, required packages, secret-report boundaries, and simulated GitHub/provider recovery. Generic provider tests use real staged files with simulated services; they do not establish live permissions, metadata acceptance, moderation, or visibility.

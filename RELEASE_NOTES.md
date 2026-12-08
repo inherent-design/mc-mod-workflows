@@ -1,9 +1,9 @@
-# Minecraft mod workflows
+# Recoverable provider delivery
 
-Configure shared checks, GitHub release preparation, and optional Modrinth/CurseForge delivery through one tooling pin and generated wrappers. Existing checked files are promoted without rebuilding, with original receipt identities and uncertain effects preserved.
+Receipt writes verify their exact blob at the immutable commit GitHub acknowledges, while preserving server-side compare-and-swap. Missing, conflicting, or uncertain acknowledgements still stop further effects; no receipt reset or upload retry is introduced. This corrects a reproduced stale-branch read-back failure path.
 
-This release adds inventory-only scheduled/manual security, configurable push branches, exact advisory reviews with UTC expiry, optional required-package checks, a shared Renovate preset, and explicit provider selection for mods. Existing stricter caller policies remain intact; scanner configuration owns severity filtering.
+Provider configuration supports explicit `secretNames` bindings, including a catalog role bound to an existing organization `CURSEFORGE_API_KEY`. Generated wrappers use the selected name without automatic aliases or token fallbacks. Missing credentials are detected for all selected providers before upload entry, with safe role/name diagnostics. Provider delivery remains optional per platform.
 
-Disabled capabilities refuse stale shared-generated wrappers. Invalid security policies refuse before inventory work. Failed provider-workflow dispatch retains the already published GitHub release in its diagnostic and terminal record.
+Source archives use UTC ZIP timestamps in local staging and tooling packaging. This preserves the hosted convention and leaves all previously published files untouched. Package version reporting is checked against `VERSION`.
 
-[Adoption](docs/adoption.md) explains clean replacement and upgrades. [Verification](docs/verification.md) separates local/hosted coverage, finite Bend/Lean checks, and remaining live provider limits. Native qualification and release approval remain with each mod.
+Upgrade the exact tooling pin and regenerate wrappers together. [Credential configuration](docs/reference.md#run-commands), [adoption](docs/adoption.md), and [verification](docs/verification.md) describe the contracts, tested scope, and remaining live gates. Existing release/provider intents, namespaces, accepted IDs, partial effects, and uncertain receipts remain authoritative.

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from .contracts import validate
 from .io import digest, loads, write_json
-from .project import load
+from .project import load, provider_secret_names, PROVIDER_CREDENTIALS
 from .providers import publish_providers as provider
 from .providers.provider_adapters import Modrinth, Curseforge
 from .providers.provider_state import GithubState
@@ -61,13 +61,23 @@ def run(root, github, tag, mode, directory, *, provider_name='all', target=None,
         return plan
     adapters={'modrinth':Modrinth(github.http,os.environ.get('MODRINTH_TOKEN')),
               'curseforge':Curseforge(github.http,os.environ.get('CURSEFORGE_TOKEN'),os.environ.get('CURSEFORGE_API_TOKEN'))}
+    bindings = provider_secret_names(config)
+    missing = {name: [role for role in PROVIDER_CREDENTIALS[name] if not os.environ.get(role)]
+               for name in {entry['provider'] for entry in selected}}
+    missing = {name: roles for name, roles in missing.items() if roles}
     state=GithubState(github)
-    if mode in {'publish','reconcile','verify'}:state.initialize()
+    if not missing and mode in {'publish','reconcile','verify'}:state.initialize()
     results=[]
     # Each failure keeps previous successes; no cross-service rollback or metadata weakening.
     for entry in selected:
         result={'provider':entry['provider'],'target':entry['target'],'intentDigest':entry['intentDigest']}
         try:
+            if missing:
+                roles = missing.get(entry['provider'])
+                reason = ('Missing provider credentials: ' + ', '.join(
+                    role + ' (caller secret ' + bindings[role] + ')' for role in roles)
+                    if roles else 'Credential preflight failed for another selected provider')
+                provider.require(False, reason + '; no provider upload entered in this attempt')
             if mode=='preflight':
                 adapter=adapters[entry['provider']]
                 adapter.preflight(entry.get('projectId',entry.get('metadata',{}).get('project_id')))

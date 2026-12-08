@@ -8,6 +8,28 @@ import tomllib
 from .contracts import validate
 from .io import Refused, beneath, digest, read_json, relative
 
+PROVIDER_CREDENTIALS = {
+    'modrinth': ('MODRINTH_TOKEN',),
+    'curseforge': ('CURSEFORGE_TOKEN', 'CURSEFORGE_API_TOKEN'),
+}
+
+
+def provider_secret_names(config):
+    """Bind selected credential roles to explicit caller secret names, never values or fallbacks."""
+    providers = config['providers']
+    if not providers['enabled']:
+        return {}
+    selected = (providers['platforms'] if providers['profile'] == 'mod-v1'
+                else PROVIDER_CREDENTIALS)
+    names = {name: name for platform in selected for name in PROVIDER_CREDENTIALS[platform]}
+    overrides = providers.get('secretNames', {})
+    if set(overrides) - names.keys():
+        raise Refused('Secret bindings must name only credentials of enabled providers')
+    if any(not isinstance(name, str) or not re.fullmatch(r'[A-Z_][A-Z0-9_]{0,254}', name)
+           or name.startswith('GITHUB_') for name in overrides.values()):
+        raise Refused('Provider secret names must be ordinary GitHub secret identifiers')
+    return {**names, **overrides}
+
 
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
@@ -93,6 +115,7 @@ def load(root, config="mod-workflows.json"):
                         if identity in identities:
                             raise Refused('Duplicate provider dependency relationship')
                         identities.add(identity)
+    provider_secret_names(value)
     return value
 
 

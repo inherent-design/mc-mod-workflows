@@ -32,7 +32,7 @@ python3 -m mc_mod_workflows --root "/path/to/mod" wrappers --check
 
 Validation resolves configuration without running project commands. Rendering writes the mod's workflow wrappers; inspect their diff before committing. Running from the tooling checkout avoids importing a stale package from another current directory. Commands do not publish anything at this stage.
 
-Bind Windows commands through the native Windows wrapper. Select Main pushes, PRs, and manual checks by default; use `checks.pushBranches` for a deliberate override. Keep the eligible release branch explicit. Configure the optional inventory-only security schedule through the shared entry, not a copied scanner workflow.
+Bind Windows commands through the native Windows wrapper. Select Main pushes, PRs, and manual checks by default; use `checks.pushBranches` for a deliberate override. Keep the eligible release branch explicit. Configure the optional inventory-only security schedule through the shared entry, not a copied scanner workflow. When provider delivery is selected, compare the existing organization secret names with the [credential roles](reference.md#run-commands). Use explicit `providers.secretNames` bindings where needed, regenerate wrappers, and inspect the binding diff. Keep upload and catalog-read credentials separate.
 
 ## Qualify the change
 

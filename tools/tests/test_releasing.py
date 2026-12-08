@@ -3,6 +3,7 @@ import copy
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import shutil
@@ -55,6 +56,18 @@ class Selection(unittest.TestCase):
 
 
 class Staging(ProjectFixture):
+    def test_source_archive_is_utc_even_when_operator_uses_another_timezone(self):
+        selection, directory = self.prepare()
+        self.original_output = subprocess.check_output
+        with patch.dict(os.environ, {'TZ': 'Pacific/Honolulu'}):
+            manifest = self.stage(selection, {'ubuntu-24.04': directory})
+        source = next(row for row in manifest['artifacts'] if row['role'] == 'source-archive')
+        prefix = self.config['project']['artifactPrefix'] + '-1.2.3/'
+        expected = self.original_output(
+            ['git', '-C', str(self.root), 'archive', '--format=zip', '--prefix=' + prefix, selection['sha']],
+            env={**os.environ, 'TZ': 'UTC'})
+        self.assertEqual((self.root / 'build/staged' / source['filename']).read_bytes(), expected)
+
     def prepare(self):
         # Process output is real; GitHub envelope is deliberately simulated in this offline test.
         result=self.check();sha=git(self.root,'rev-parse','HEAD')

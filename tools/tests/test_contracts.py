@@ -150,3 +150,10 @@ class CheckResultTests(ProjectFixture):
 
 
 if __name__ == '__main__':unittest.main()
+
+
+class ToolingIdentity(unittest.TestCase):
+    def test_reported_package_version_matches_release_owner(self):
+        from mc_mod_workflows import __version__
+        root = Path(__file__).resolve().parents[2]
+        self.assertEqual(__version__, (root / 'VERSION').read_text().strip())

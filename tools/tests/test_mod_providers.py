@@ -1,9 +1,10 @@
 """Actual staged mod files; simulated remote metadata; never upload to a live provider."""
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from urllib.parse import unquote
 from tools.tests.test_contracts import ProjectFixture
 from tools.tests import test_releasing as releasing_fixture
@@ -49,6 +50,74 @@ class ModProviders(ProjectFixture):
             self.assertEqual('MODRINTH_TOKEN' in body,'modrinth' in names)
             self.assertEqual('CURSEFORGE_TOKEN' in body,'curseforge' in names)
             self.assertNotIn('types: [published]',body)
+
+    def test_catalog_secret_name_can_bind_existing_org_key_without_a_credential_fallback(self):
+        self.select({'curseforge': {'projectId': 42}})
+        self.config['providers']['secretNames'] = {'CURSEFORGE_API_TOKEN': 'CURSEFORGE_API_KEY'}
+        self.write_config()
+        config = load(self.root)
+        body = render(config)['providers.yml']
+        self.assertIn('CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_KEY }}', body)
+        self.assertNotIn('||', body.split('    secrets:\n', 1)[1])
+        self.assertNotIn('MODRINTH_TOKEN', body)
+
+    def test_secret_bindings_reject_unselected_roles_and_expression_or_value_input(self):
+        self.select({'modrinth': {'projectId': 'EXAMPLE1'}})
+        for names in [{'CURSEFORGE_API_TOKEN': 'CATALOG'},
+                      {'OTHER_TOKEN': 'CATALOG'},
+                      {'MODRINTH_TOKEN': '${{ secrets.ANYTHING }}'},
+                      {'MODRINTH_TOKEN': 'GITHUB_TOKEN'},
+                      {'MODRINTH_TOKEN': 'a secret value'},
+                      {'MODRINTH_TOKEN': ''}]:
+            self.config['providers']['secretNames'] = names
+            self.write_config()
+            with self.subTest(names=names), self.assertRaises(Refused):
+                load(self.root)
+
+    def test_historical_reform_profile_uses_the_same_explicit_secret_binding(self):
+        self.config['project']['repository'] = 'inherent-design/reform'
+        self.config['providers'] = {'enabled': True, 'profile': 'reform-v2',
+            'config': 'release-providers.json', 'legacyTags': ['v0.6.2'],
+            'secretNames': {'CURSEFORGE_API_TOKEN': 'CURSEFORGE_API_KEY'}}
+        (self.root / 'release-providers.json').write_bytes(
+            (Path(__file__).parent / 'fixtures/reform/release-providers.json').read_bytes())
+        self.write_config()
+        body = render(load(self.root))['providers.yml']
+        self.assertIn('CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_KEY }}', body)
+        self.assertIn('MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}', body)
+
+    def test_missing_catalog_credential_holds_all_selected_uploads_before_state_writes(self):
+        self.select({'modrinth': {'projectId': 'EXAMPLE1'}, 'curseforge': {'projectId': 42}})
+        self.prepare_release()
+        from mc_mod_workflows.provider_commands import run
+        with patch('mc_mod_workflows.checking.tooling_identity', return_value={**self.config['tooling'], 'version': 'test-only'}), \
+             patch('mc_mod_workflows.provider_commands.GithubState') as state, \
+             patch('mc_mod_workflows.provider_commands.Modrinth') as modrinth, \
+             patch('mc_mod_workflows.provider_commands.Curseforge') as curseforge, \
+             patch.dict(os.environ, {'MODRINTH_TOKEN': 'present', 'CURSEFORGE_TOKEN': 'present', 'CURSEFORGE_API_TOKEN': ''}):
+            result = run(self.root, self.api, 'v1.2.3', 'publish', self.root / 'build/command-publish')
+        self.assertEqual(result['status'], 'failed')
+        self.assertTrue(all(effect['state'] == 'held' for effect in result['effects']))
+        state.return_value.initialize.assert_not_called()
+        state.return_value.write.assert_not_called()
+        modrinth.return_value.create.assert_not_called()
+        curseforge.return_value.create.assert_not_called()
+        details = json.loads((self.root / 'build/command-publish/details.json').read_text())
+        self.assertTrue(any('CURSEFORGE_API_TOKEN' in row['reason'] for row in details['results']))
+
+    def test_selected_modrinth_credentials_do_not_require_disabled_curseforge(self):
+        self.select({'modrinth': {'projectId': 'EXAMPLE1'}})
+        self.prepare_release()
+        from mc_mod_workflows.provider_commands import run
+        with patch('mc_mod_workflows.checking.tooling_identity', return_value={**self.config['tooling'], 'version': 'test-only'}), \
+             patch('mc_mod_workflows.provider_commands.GithubState') as state, \
+             patch('mc_mod_workflows.provider_commands.provider.promote', return_value={'state': 'verified', 'providerId': 'original-id'}) as promote, \
+             patch.dict(os.environ, {'MODRINTH_TOKEN': 'present', 'CURSEFORGE_TOKEN': '', 'CURSEFORGE_API_TOKEN': ''}):
+            result = run(self.root, self.api, 'v1.2.3', 'verify', self.root / 'build/command-verify')
+        self.assertEqual(result['status'], 'succeeded')
+        state.return_value.initialize.assert_called_once_with()
+        promote.assert_called_once()
+        self.assertEqual(result['effects'][0]['id'], 'original-id')
 
     def test_modrinth_only_plan_uses_original_single_target_and_real_manifest(self):
         self.select({'modrinth':{'projectId':'EXAMPLE1'}});self.prepare_release()

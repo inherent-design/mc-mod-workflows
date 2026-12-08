@@ -1,6 +1,7 @@
 """Select immutable checks and stage inspected files. No product build is run here."""
 
 import hashlib
+import os
 import re
 import subprocess
 import zipfile
@@ -167,7 +168,8 @@ def stage(root, tag, selection, bundles, output, *, config_path='mod-workflows.j
     name = f"{config['project']['artifactPrefix']}-{tag[1:]}-source.zip"
     with (output/name).open('xb') as out:
         subprocess.run(['git','-C',str(root),'archive','--format=zip',
-                        '--prefix='+config['project']['artifactPrefix']+'-'+tag[1:]+'/',sha],stdout=out,check=True)
+                        '--prefix='+config['project']['artifactPrefix']+'-'+tag[1:]+'/',sha],
+                       stdout=out,check=True,env={**os.environ,'TZ':'UTC'})
     payloads.append({'path':name,'filename':name,'role':'source-archive','target':None,**hashes(output/name)})
     generated = generate_notes(root,config['release']['notesConfig'],tag)
     if reviewed_notes:

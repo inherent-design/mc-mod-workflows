@@ -93,6 +93,8 @@ console.log(JSON.stringify(vectors));'''.replace('MODEL_URL',json.dumps((out/'mo
         raise ValueError('Bend did not refuse the deliberate uncertain-upload guard mutation')
     files = [*sorted((ROOT/'proofs').glob('*')), Path(__file__),ROOT/'mc_mod_workflows/releasing.py',
              ROOT/'mc_mod_workflows/providers/publish_providers.py',ROOT/'mc_mod_workflows/project.py',
+             ROOT/'mc_mod_workflows/providers/provider_state.py', ROOT/'mc_mod_workflows/provider_commands.py',
+             ROOT/'mc_mod_workflows/wrappers.py',
              ROOT/'tools/tests/test_provider_promotion.py']
     result = {'status':'PASS','source':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         'dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT)),

@@ -567,6 +567,24 @@
               },
               "maxItems": 32,
               "uniqueItems": true
+            },
+            "secretNames": {
+              "type": "object",
+              "properties": {
+                "MODRINTH_TOKEN": {
+                  "type": "string",
+                  "pattern": "^(?!GITHUB_)[A-Z_][A-Z0-9_]{0,254}$"
+                },
+                "CURSEFORGE_TOKEN": {
+                  "type": "string",
+                  "pattern": "^(?!GITHUB_)[A-Z_][A-Z0-9_]{0,254}$"
+                },
+                "CURSEFORGE_API_TOKEN": {
+                  "type": "string",
+                  "pattern": "^(?!GITHUB_)[A-Z_][A-Z0-9_]{0,254}$"
+                }
+              },
+              "additionalProperties": false
             }
           },
           "required": [
@@ -684,6 +702,24 @@
                 "manual",
                 "published"
               ]
+            },
+            "secretNames": {
+              "type": "object",
+              "properties": {
+                "MODRINTH_TOKEN": {
+                  "type": "string",
+                  "pattern": "^(?!GITHUB_)[A-Z_][A-Z0-9_]{0,254}$"
+                },
+                "CURSEFORGE_TOKEN": {
+                  "type": "string",
+                  "pattern": "^(?!GITHUB_)[A-Z_][A-Z0-9_]{0,254}$"
+                },
+                "CURSEFORGE_API_TOKEN": {
+                  "type": "string",
+                  "pattern": "^(?!GITHUB_)[A-Z_][A-Z0-9_]{0,254}$"
+                }
+              },
+              "additionalProperties": false
             }
           },
           "required": [

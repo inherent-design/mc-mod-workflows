@@ -1,6 +1,7 @@
 """Publication fault controls: remote writes are simulated; real uploads remain separately qualified."""
 
 import copy
+import base64
 import hashlib
 import io
 import json
@@ -442,18 +443,83 @@ class Planning(unittest.TestCase):
 
 
 class Boundaries(unittest.TestCase):
+    def test_receipt_readback_uses_the_acknowledged_commit_despite_a_stale_branch_read(self):
+        desired = {'state': 'submitting', 'intentDigest': 'd' * 64}
+        github = Mock()
+        calls = []
+        def api(path, method='GET', payload=None):
+            calls.append((path, method))
+            if method == 'PUT':
+                return {'commit': {'sha': 'c' * 40},
+                        'content': {'sha': 'b' * 40, 'path': 'publications/' + 'a' * 64 + '.json'}}
+            value = desired if path.endswith('?ref=' + 'c' * 40) else {'state': 'planned'}
+            return {'encoding': 'base64', 'sha': 'b' * 40,
+                    'content': base64.b64encode(json.dumps(value).encode()).decode()}
+        github.api.side_effect = api
+        self.assertEqual(GithubState(github).write('a' * 64, desired, None), 'b' * 40)
+        self.assertEqual(calls[-1][0], 'contents/publications/' + 'a' * 64 + '.json?ref=' + 'c' * 40)
+
     def test_json_roundtrip_readback_accepts_equal_tuple_and_array_encodings(self):
         value = {'intent': {'gameVersionTypes': [('1.21.1', 'Minecraft 1.21')]}, 'state': 'submitting'}
         github = Mock()
+        github.api.return_value = {'commit': {'sha': 'c' * 40},
+            'content': {'sha': 'b' * 40, 'path': 'publications/' + 'a' * 64 + '.json'}}
         state = GithubState(github)
-        state.read = Mock(return_value=(json.loads(json.dumps(value)), 'confirmed-blob-sha'))
-        self.assertEqual(state.write('a' * 64, value, None), 'confirmed-blob-sha')
+        state.read = Mock(return_value=(json.loads(json.dumps(value)), 'b' * 40))
+        self.assertEqual(state.write('a' * 64, value, None), 'b' * 40)
+        state.read.assert_called_once_with('a' * 64, ref='c' * 40)
 
     def test_json_readback_still_rejects_changed_metadata(self):
-        state = GithubState(Mock())
-        state.read = Mock(return_value=({'gameVersions': [1, 3]}, 'changed'))
+        github = Mock()
+        github.api.return_value = {'commit': {'sha': 'c' * 40},
+            'content': {'sha': 'b' * 40, 'path': 'publications/' + 'a' * 64 + '.json'}}
+        state = GithubState(github)
+        state.read = Mock(return_value=({'gameVersions': [1, 3]}, 'b' * 40))
         with self.assertRaisesRegex(Refused, 'read-back differs'):
             state.write('a' * 64, {'gameVersions': [1, 2]}, None)
+
+    def test_missing_wrong_or_conflicting_acknowledgements_never_admit_readback(self):
+        path = 'publications/' + 'a' * 64 + '.json'
+        good = {'commit': {'sha': 'c' * 40}, 'content': {'sha': 'b' * 40, 'path': path}}
+        for ack in [None, {}, {'commit': None, 'content': good['content']},
+                    {**good, 'commit': {'sha': 'main'}},
+                    {**good, 'content': {'sha': 'b' * 40, 'path': 'another.json'}},
+                    {**good, 'content': {'path': path}}]:
+            github = Mock()
+            github.api.return_value = ack
+            state = GithubState(github)
+            state.read = Mock()
+            with self.subTest(ack=ack), self.assertRaisesRegex(Refused, 'acknowledgement is incomplete'):
+                state.write('a' * 64, {'state': 'submitting'}, None)
+            state.read.assert_not_called()
+            self.assertEqual(github.api.call_count, 1)
+
+    def test_acknowledged_blob_mismatch_still_refuses_even_with_equal_json(self):
+        github = Mock()
+        github.api.return_value = {'commit': {'sha': 'c' * 40},
+            'content': {'sha': 'b' * 40, 'path': 'publications/' + 'a' * 64 + '.json'}}
+        state = GithubState(github)
+        state.read = Mock(return_value=({'state': 'submitting'}, 'd' * 40))
+        with self.assertRaisesRegex(Refused, 'read-back differs'):
+            state.write('a' * 64, {'state': 'submitting'}, None)
+
+    def test_release_receipt_uses_its_namespace_at_the_acknowledged_commit(self):
+        from mc_mod_workflows.github_release import ReleaseState
+        github = Mock()
+        path = 'releases/' + 'a' * 64 + '.json'
+        github.api.side_effect = [
+            {'commit': {'sha': 'c' * 40}, 'content': {'sha': 'b' * 40, 'path': path}},
+            {'encoding': 'base64', 'sha': 'b' * 40,
+             'content': base64.b64encode(b'{"state":"creating"}').decode()}]
+        self.assertEqual(ReleaseState(github).write('a' * 64, {'state': 'creating'}, None), 'b' * 40)
+        self.assertEqual(github.api.call_args.args[0], 'contents/' + path + '?ref=' + 'c' * 40)
+
+    def test_uncertain_receipt_write_is_not_retried_or_treated_as_provider_entry(self):
+        github = Mock()
+        github.api.side_effect = UnknownWrite('acknowledgement lost')
+        with self.assertRaises(UnknownWrite):
+            GithubState(github).write('a' * 64, {'state': 'submitting'}, None)
+        self.assertEqual(github.api.call_count, 1)
 
     def test_github_repository_root_has_no_empty_path_suffix(self):
         http = Mock()
