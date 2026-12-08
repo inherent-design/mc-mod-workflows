@@ -164,7 +164,7 @@ jobs:
           scan-type: fs
           scan-ref: caller
           scanners: secret
-          exit-code: '1'
+          exit-code: '0'
           format: json
           output: secrets.json
       - name: Review original ownership policy
@@ -176,6 +176,6 @@ jobs:
           path: |
             dependencies.json
             security-review.json
-            secrets.json
+            secrets-summary.json
           if-no-files-found: error
           retention-days: ${{ fromJSON(needs.plan.outputs.retention) }}

@@ -73,7 +73,7 @@ jobs:
           scan-type: fs
           scan-ref: caller
           scanners: secret
-          exit-code: '1'
+          exit-code: '0'
           format: json
           output: secrets.json
       - name: Review current advisories and secrets against original ownership
@@ -95,7 +95,7 @@ jobs:
           path: |
             caller/build/mod-workflows/release
             dependencies.json
-            secrets.json
+            secrets-summary.json
             fresh-security-review.json
           if-no-files-found: error
           retention-days: 30

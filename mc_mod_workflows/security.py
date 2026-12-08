@@ -124,3 +124,15 @@ def secret_findings(report):
                 raise ValueError('Secret scan finding identity is incomplete')
             findings.append(finding)
     return findings
+
+
+def secret_summary(report):
+    findings=secret_findings(report)
+    rows=[]
+    for result in report.get('Results',[]):
+        for finding in result['Secrets']:
+            rows.append({'target':result.get('Target'),'ruleId':finding['RuleID'],
+                         'category':finding['Category'],'severity':finding['Severity'],
+                         'startLine':finding.get('StartLine'),'endLine':finding.get('EndLine')})
+    # Never copy Match, Code, raw lines, source metadata, or response bodies into artifacts.
+    return {'schemaVersion':1,'kind':'secret-review','secretFindings':len(findings),'findings':rows}
