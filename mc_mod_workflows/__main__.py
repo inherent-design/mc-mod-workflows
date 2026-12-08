@@ -31,6 +31,17 @@ def download_checks(api, selection, destination):
     require(api.api('actions/runs/'+str(selection['runId']))==selection['run'], 'Run changed during artifact download')
 
 
+def validate_release_security(root,config,manifest,report):
+    tooling_identity(config)
+    if not config['security']['enabled']:return
+    if report is None:raise Refused('Fresh dependency and secret review is required before release effects')
+    review=read_json(report.resolve())
+    if review.get('status')!='PASS' or review.get('sourceSha')!=manifest['source']['sha'] or review.get('configurationDigest')!=digest(config):
+        raise Refused('Fresh release security review differs from selected source')
+    if not os.environ.get('GITHUB_RUN_ID') or review.get('run')!={'id':int(os.environ['GITHUB_RUN_ID']),'attempt':int(os.environ['GITHUB_RUN_ATTEMPT'])}:
+        raise Refused('Fresh review must belong to this release attempt; use the release workflow')
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=Path,default=Path.cwd());p.add_argument('--config',default='mod-workflows.json')
@@ -40,7 +51,8 @@ def main(argv=None):
     sub.add_parser('ci-plan')
     c=sub.add_parser('check');c.add_argument('--runner',required=True);c.add_argument('--profile',default='release',choices=['release','maintenance'])
     s=sub.add_parser('security');s.add_argument('--report',required=True,type=Path);s.add_argument('--secrets',required=True,type=Path);s.add_argument('--output',required=True,type=Path)
-    r=sub.add_parser('release');r.add_argument('tag');r.add_argument('--run-id',type=int);r.add_argument('--stage-only',action='store_true');r.add_argument('--reviewed-notes',type=Path)
+    r=sub.add_parser('release');r.add_argument('tag');r.add_argument('--run-id',type=int);r.add_argument('--stage-only',action='store_true');r.add_argument('--reviewed-notes',type=Path);r.add_argument('--security-report',type=Path)
+    d=sub.add_parser('deliver-release');d.add_argument('--directory',required=True);d.add_argument('--security-report',type=Path)
     pr=sub.add_parser('providers');pr.add_argument('tag');pr.add_argument('--mode',choices=['plan','preflight','publish','reconcile','verify'],default='plan');pr.add_argument('--provider',choices=['all','modrinth','curseforge'],default='all');pr.add_argument('--target')
     args=p.parse_args(argv);root=args.root.resolve()
     try:
@@ -55,7 +67,8 @@ def main(argv=None):
             result={'runners':config['checks']['runners'],'java':'\n'.join(map(str,config['checks']['java'])),
                     'python':config['checks']['python'],'node':config['checks']['node'],
                     'mise':' '.join(config['checks']['mise']),'retention':config['checks']['retentionDays'],
-                    'security':config['security']['enabled']}
+                    'security':config['security']['enabled'],
+                    'scanner':'caller/'+config['security']['scannerConfig'] if config['security']['enabled'] else ''}
             with open(os.environ['GITHUB_OUTPUT'],'a') as out:
                 for key,value in result.items():
                     out.write(key+'='+json.dumps(value,separators=(',',':'))+'\n')
@@ -72,7 +85,9 @@ def main(argv=None):
             if secrets.get('SchemaVersion')!=2 or not isinstance(secrets.get('Results'),list):raise Refused('Secret scan is incomplete')
             if any(r.get('Secrets') for r in secrets['Results']):result['status']='FAIL'
             result.update(sourceSha=git(root,'rev-parse','HEAD'),run={'id':int(os.environ['GITHUB_RUN_ID']),
-                'attempt':int(os.environ['GITHUB_RUN_ATTEMPT'])},configurationDigest=digest(config))
+                'attempt':int(os.environ['GITHUB_RUN_ATTEMPT'])},configurationDigest=digest(config),
+                reportHashes={'dependencies':__import__('hashlib').sha256(args.report.read_bytes()).hexdigest(),
+                              'secrets':__import__('hashlib').sha256(args.secrets.read_bytes()).hexdigest()})
             write_json(args.output.resolve(),result)
         elif args.command=='release':
             from .releasing import select_checks, stage
@@ -86,8 +101,13 @@ def main(argv=None):
             bundles={runner:work/'checks'/('check-'+runner) for runner in config['checks']['runners']}
             # Security sits alongside runner directories for the stage validator.
             manifest=stage(root,args.tag,selection,bundles,work/'staged',config_path=args.config,reviewed_notes=args.reviewed_notes)
+            if os.environ.get('GITHUB_OUTPUT'):
+                with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+                    output.write('directory='+str((work/'staged').relative_to(root))+'\n')
+                    output.write('inventory='+str((work/'checks/check-ubuntu-24.04/inventories').relative_to(root))+'\n')
             record=None
             if not args.stage_only:
+                validate_release_security(root,config,manifest,args.security_report)
                 state=ReleaseState(api);state.initialize()
                 record=deliver(api,state,work/'staged',publish=config['release']['mode']=='publish',may_publish=config['release']['mode']=='publish')
             result={'schemaVersion':1,'kind':'release','status':'succeeded','operation':'stage' if args.stage_only else config['release']['mode'],
@@ -99,6 +119,26 @@ def main(argv=None):
             if record and record['state']=='published' and config['providers']['enabled']:
                 subprocess.run(['gh','workflow','run','publish-providers.yml','--repo',api.repository,
                     '--ref',config['release']['branch'],'-f','tag='+args.tag,'-f','mode=publish'],check=True)
+        elif args.command=='deliver-release':
+            from .github_release import ReleaseState, deliver
+            from .contracts import validate
+            directory=beneath(root,args.directory)
+            manifest=validate('release-manifest',read_json(directory/'release-manifest.json'))
+            if manifest['source']!={'repository':config['project']['repository'],'sha':git(root,'rev-parse','HEAD')} or manifest['configurationDigest']!=digest(config) or git(root,'status','--porcelain'):
+                raise Refused('Staged release source/configuration changed')
+            validate_release_security(root,config,manifest,args.security_report)
+            api=github(config);state=ReleaseState(api);state.initialize()
+            record=deliver(api,state,directory,publish=config['release']['mode']=='publish',may_publish=config['release']['mode']=='publish')
+            result={'schemaVersion':1,'kind':'release','status':'succeeded','operation':config['release']['mode'],
+                'source':manifest['source'],'tooling':manifest['tooling'],'tag':manifest['tag'],'intentDigest':digest(manifest),
+                'effects':[{'kind':'github-release','state':record['state'],'id':record['releaseId'],'url':record['url']}],
+                'reason':None,'details':'receipt.json'}
+            validate('release-result',result)
+            write_json(directory.parent/'delivery/receipt.json',record)
+            write_json(directory.parent/'delivery/release-result.json',result)
+            if record['state']=='published' and config['providers']['enabled']:
+                subprocess.run(['gh','workflow','run','publish-providers.yml','--repo',api.repository,
+                    '--ref',config['release']['branch'],'-f','tag='+manifest['tag'],'-f','mode=publish'],check=True)
         else:
             from .provider_commands import run
             directory=beneath(root,'build/provider-promotion/'+args.tag+'/attempt-'+os.environ.get('GITHUB_RUN_ID','local')+'-'+os.environ.get('GITHUB_RUN_ATTEMPT','1'))

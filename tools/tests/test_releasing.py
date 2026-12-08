@@ -12,7 +12,7 @@ from tools.tests.test_contracts import ProjectFixture
 from tools.tests.test_provider_promotion import State
 from mc_mod_workflows import releasing as release
 from mc_mod_workflows import github_release as delivery
-from mc_mod_workflows.io import Refused, digest
+from mc_mod_workflows.io import Refused, digest, hashes
 from mc_mod_workflows.project import git
 from mc_mod_workflows.providers.provider_http import UnknownWrite
 
@@ -107,8 +107,9 @@ class DraftRecovery(ProjectFixture):
         (self.directory/'selected-notes.md').write_text('Notes')
         (self.directory/'release-manifest.json').write_text(json.dumps({'source':{'repository':'fixture/mod','sha':'a'*40},'tag':'v1.2.3',
           'project':{'displayName':'Fixture'},'version':'1.2.3','channel':'release','notes':{'selectedSha256':hashlib.sha256(b'Notes').hexdigest()},
-          'artifacts':[{'filename':'a.jar'}]}))
-        for n in ['SHA256SUMS','SHA512SUMS']:(self.directory/n).write_text('checksums fixture')
+          'artifacts':[{'filename':'a.jar',**hashes(self.directory/'a.jar')}]}))
+        for algorithm,n in [('sha256','SHA256SUMS'),('sha512','SHA512SUMS')]:
+            (self.directory/n).write_text(''.join(hashlib.new(algorithm,(self.directory/f).read_bytes()).hexdigest()+'  '+f+'\n' for f in ['a.jar','release-manifest.json']))
         self.api=Mock(repository='fixture/mod',headers={});self.api.api.side_effect=self.api_call;self.api.http.request.side_effect=self.upload
         self.lose_create=False;self.lose_upload=False
 
@@ -157,3 +158,8 @@ class DraftRecovery(ProjectFixture):
         self.remote['assets'][0]['digest']='sha256:'+'0'*64;count=self.writes
         with self.assertRaises(Refused):delivery.deliver(self.api,self.state,self.directory)
         self.assertEqual(self.writes,count)
+
+    def test_staged_mutation_is_not_redefined_as_a_new_valid_upload(self):
+        (self.directory/'a.jar').write_bytes(b'mutated after stage')
+        with self.assertRaisesRegex(Refused,'changed after'):delivery.deliver(self.api,self.state,self.directory)
+        self.assertEqual(self.writes,0)

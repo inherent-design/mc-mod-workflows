@@ -18,6 +18,13 @@ def intent(directory):
     manifest = read_json(directory/'release-manifest.json')
     names = [r['filename'] for r in manifest['artifacts']] + ['release-manifest.json','SHA256SUMS','SHA512SUMS']
     require(len(names)==len(set(names)), 'Duplicate release membership')
+    for row in manifest['artifacts']:
+        actual=hashes(directory/row['filename'])
+        require(actual=={k:row[k] for k in ['size','sha256','sha512']},'Payload changed after inspected manifest')
+    for algorithm,filename in [('sha256','SHA256SUMS'),('sha512','SHA512SUMS')]:
+        expected=''.join(hashlib.new(algorithm,(directory/n).read_bytes()).hexdigest()+'  '+n+'\n'
+                         for n in sorted(names[:-2]))
+        require((directory/filename).read_text()==expected,'Checksum manifest changed after staging')
     body=(directory/'selected-notes.md').read_text()
     require(hashlib.sha256(body.encode()).hexdigest()==manifest['notes']['selectedSha256'],'Notes changed after staging')
     return {'schemaVersion':1,'repository':manifest['source']['repository'],'sourceSha':manifest['source']['sha'],
@@ -117,5 +124,6 @@ def deliver(github, state, directory, *, publish=False, may_publish=False):
             save(state='unknown-publish');raise
         release=find_release(github,planned['tag']);verify_release(github,release,planned,complete=True)
         require(not release['draft'] and release['published_at'],'Publication not confirmed')
-    save(state='draft' if release['draft'] else 'published',releaseId=release['id'],url=release['html_url'])
+    save(state='draft' if release['draft'] else 'published',releaseId=release['id'],url=release['html_url'],
+         effects=[{'name':a['name'],'state':'verified','id':a['id']} for a in release['assets']])
     return record

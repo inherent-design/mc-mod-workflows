@@ -49,6 +49,7 @@ def load(root, config="mod-workflows.json"):
         if "ubuntu-24.04" not in runners:
             raise Refused("Security inventory currently requires the qualified ubuntu-24.04 lane")
         beneath(root, value["security"]["policy"], file=True)
+        beneath(root, value["security"]["scannerConfig"], file=True)
         relative(value["security"]["inventoryRoot"])
         for rule in value["security"]["inventories"]:
             relative(rule)

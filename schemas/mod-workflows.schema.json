@@ -382,13 +382,20 @@
               "maxItems": 32,
               "minItems": 1,
               "uniqueItems": true
+            },
+            "scannerConfig": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\\\:\\x00]+$"
             }
           },
           "required": [
             "enabled",
             "policy",
             "inventoryRoot",
-            "inventories"
+            "inventories",
+            "scannerConfig"
           ],
           "additionalProperties": false
         }

@@ -22,6 +22,7 @@ jobs:
       mise: ${{ steps.plan.outputs.mise }}
       retention: ${{ steps.plan.outputs.retention }}
       security: ${{ steps.plan.outputs.security }}
+      scanner: ${{ steps.plan.outputs.scanner }}
     env:
       PYTHONPATH: ${{ github.workspace }}/tooling
       CONFIG_PATH: ${{ inputs.config }}
@@ -94,7 +95,7 @@ jobs:
         if: fromJSON(needs.plan.outputs.java) != ''
         with:
           cache-provider: enhanced
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db
         if: fromJSON(needs.plan.outputs.mise) != ''
         with:
@@ -148,6 +149,7 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           version: v0.76.2
+          trivy-config: ${{ fromJSON(needs.plan.outputs.scanner) }}
           scan-type: fs
           scan-ref: checked/inventories
           scanners: vuln
@@ -158,6 +160,7 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           skip-setup-trivy: true
+          trivy-config: ${{ fromJSON(needs.plan.outputs.scanner) }}
           scan-type: fs
           scan-ref: caller
           scanners: secret

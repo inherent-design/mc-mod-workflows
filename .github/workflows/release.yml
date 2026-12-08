@@ -48,12 +48,54 @@ jobs:
         with:
           working_directory: caller
           install_args: aqua:orhun/git-cliff
-      - name: Select checked files and prepare the configured release
-        run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" release "$RELEASE_TAG"
+      - name: Resolve configured release capabilities
+        id: plan
+        run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" ci-plan
+      - name: Stage exact checked distributions without effects
+        id: stage
+        run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" release "$RELEASE_TAG" --stage-only
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        if: fromJSON(steps.plan.outputs.security)
+        with:
+          version: v0.76.2
+          trivy-config: ${{ fromJSON(steps.plan.outputs.scanner) }}
+          scan-type: fs
+          scan-ref: caller/${{ steps.stage.outputs.inventory }}
+          scanners: vuln
+          exit-code: '0'
+          format: json
+          output: dependencies.json
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        if: fromJSON(steps.plan.outputs.security)
+        with:
+          skip-setup-trivy: true
+          trivy-config: ${{ fromJSON(steps.plan.outputs.scanner) }}
+          scan-type: fs
+          scan-ref: caller
+          scanners: secret
+          exit-code: '1'
+          format: json
+          output: secrets.json
+      - name: Review current advisories and secrets against original ownership
+        if: fromJSON(steps.plan.outputs.security)
+        run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" security --report dependencies.json --secrets secrets.json --output fresh-security-review.json
+      - name: Enter or reconcile the configured release effects
+        env:
+          STAGED_DIRECTORY: ${{ steps.stage.outputs.directory }}
+          REVIEW_SECURITY: ${{ steps.plan.outputs.security }}
+        shell: bash
+        run: |
+          args=(--root caller --config "$CONFIG_PATH" deliver-release --directory "$STAGED_DIRECTORY")
+          if [[ "$REVIEW_SECURITY" == true ]]; then args+=(--security-report fresh-security-review.json); fi
+          python -m mc_mod_workflows "${args[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() }}
         with:
           name: release-results
-          path: caller/build/mod-workflows/release
+          path: |
+            caller/build/mod-workflows/release
+            dependencies.json
+            secrets.json
+            fresh-security-review.json
           if-no-files-found: error
           retention-days: 30
