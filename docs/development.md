@@ -24,7 +24,7 @@ Trust permits the inspected local mise configuration to run. Installing tools ma
 
 Run `python3 tools/check_docs.py` to check local destinations without installing formatting tools. It reads repository Markdown and reports missing files, missing headings, or destinations outside the repository. It does not fetch external links or prove API examples, prose accuracy, rendered layout, or full CommonMark parsing.
 
-The hosted Check workflow runs the same checks on Linux with Python 3.13. Local checks on another interpreter do not establish a separate Windows or macOS qualification. Reusable mod entries call the same Python implementation described in [the command reference](reference.md). Hosted fixture and consumer runs have their own recorded scope.
+The hosted Check workflow runs the same checks on Linux, Windows, and Intel macOS with Python 3.13. Local checks on another interpreter do not establish a separate Windows or macOS qualification. Reusable mod entries call the same Python implementation described in [the command reference](reference.md). Hosted fixture and consumer runs have their own recorded scope.
 
 ## Change boundaries
 

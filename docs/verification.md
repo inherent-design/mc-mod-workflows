@@ -2,11 +2,17 @@
 
 ## Current coverage
 
-The implementation has 90 passing local tests: configuration and target shapes, real child-process failures and diagnostics, ZIP/POM packaging, exact check selection, digest and run-attempt changes, cross-runner input validation, wrapper pin agreement, and simulated publication recovery. Tests use real temporary Git/files/processes where applicable and simulated GitHub/provider responses for remote write faults. No provider upload was performed by those tests.
+The local suite covers configuration and target shapes, actual child-process failures and diagnostics, ZIP/POM packaging, exact check selection, digest/run-attempt changes, cross-platform input validation, full-pin wrappers, local follow-ups, and simulated GitHub/provider recovery. Remote write faults are simulated; these tests do not upload provider files.
 
-Three reusable mod workflows and the tooling’s own source-release workflow pass actionlint locally. Hosted calls, tooling releases, and product adoption require their own source-bound results in the [Actions history](https://github.com/inherent-design/mc-mod-workflows/actions). Local test success does not establish these boundaries.
+The first [tooling release](https://github.com/inherent-design/mc-mod-workflows/releases/tag/v0.1.0) is source `8d2871008afe2a6ad068da087a2229b9f2807dec`. Its [main checks](https://github.com/inherent-design/mc-mod-workflows/actions/runs/47974727534) passed, and [release promotion](https://github.com/inherent-design/mc-mod-workflows/actions/runs/47975789226) reused that checked archive. All four public assets, both manifests, and source ZIP CRC were verified anonymously.
 
-Documentation checks verify inline relative destinations and heading anchors, without fetching websites or establishing prose accuracy, rendered layout, or every CommonMark construct.
+Actual reusable workflow calls passed a [single-target three-OS fixture](https://github.com/inherent-design/mc-mod-workflows/actions/runs/47969164695) and the [four-target/security fixture](https://github.com/inherent-design/mc-mod-workflows/actions/runs/47974734409). Stage-only promotion of the latter pinned four artifact IDs, validated their archive digests and check records, compared twelve distributions byte for byte, and emitted the source archive, notes, common manifest, and checksums. The fixture is synthetic packaging data, not a runnable mod or native qualification. It created no remote fixture tag, GitHub release, or provider version.
+
+Initial negatives remain recorded: a valid empty Trivy report omitted `Results`; the reviewer first refused it, then admitted its typed empty form while retaining malformed/finding gates. Cross-platform staging rejected the fixture's OS-dependent ZIP creator metadata before the fixture generator was corrected. Local plan-follow-up tests caught a fixed scratch-directory collision and now retain distinct attempts without resetting earlier files.
+
+Re:form's first pilot passed Linux checks and reproduced all twelve frozen development distributions exactly. Windows first resolved WSL; its selected native wrapper fixed that launcher binding. A later Windows run exposed a local-command test fixture that had cleared the OS environment. The patch preserves OS variables, removes only GitHub execution context, and runs the tooling's own checks on all three hosts. Current product acceptance belongs to the exact successful caller run, not these partial observations.
+
+Documentation checks inspect inline relative destinations and heading anchors. They do not fetch websites, prove rendered layout, or validate every CommonMark construct. Shared build success does not establish native/GPU behavior, live provider permissions, or moderation.
 
 ## Baseline evidence
 
@@ -25,7 +31,7 @@ A later read-only review inspected re:form main `3200a210` and development sourc
 - Styled retains distributions and security inventories for three days and uses separate proof checks. Its inspected release script still names the old GitHub owner and requests GitHub-generated notes. Rollout must reconcile repository identity, retention, notes generation, and its product checks rather than copying those assumptions.
 - Cooking uses one NeoForge product, three-OS comparison, and a draft release. Moxy currently checks two loader products with an optional lock-maintenance path, without a release workflow. Neither shape should inherit unrelated re:form inputs or native-rendering claims.
 
-The review produced the [implementation and readiness plan](implementation.md). It did not run a mod build, migrate a consumer, modify CI triggers, upload a provider file, or publish a release. Shared workflow execution and live rollout remain unqualified.
+The review produced the [implementation and readiness plan](implementation.md). It did not run a mod build, migrate a consumer, modify CI triggers, upload a provider file, or publish a release. That review did not qualify the later shared implementation. The current coverage above records executed boundaries.
 
 An existing re:form main [Check run](https://github.com/inherent-design/reform/actions/runs/47623748810) at `3200a210`, attempt one, completed successfully in 5 minutes 52 seconds from run start to its final update. Reported job intervals were Linux 2 minutes 28 seconds, Windows 3 minutes 19 seconds, macOS 5 minutes 15 seconds, docs sixteen seconds, and the following security scan thirty seconds. This is one historical baseline, not a timing promise for the larger development branch or the unimplemented shared workflows.
 

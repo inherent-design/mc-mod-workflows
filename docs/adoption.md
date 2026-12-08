@@ -1,6 +1,6 @@
 # Adoption
 
-No consumer is migrated by this bootstrap. First define and test the contracts in [design](design.md), then adopt them in stages. Project/meta filename assumptions may change with the selected rollout; immutable published assets do not.
+Re:form is the selected pilot; other consumer migrations remain owner-selected. Follow the contracts in [design](design.md) and qualify each rollout. Project/meta filename assumptions may change with the selected rollout; immutable published assets do not.
 
 Follow [implementation and release readiness](implementation.md#delivery-stages) for the required exits. Prepare re:form first; other consumer releases are not a prerequisite for its pilot. A provider upload or a new product version is not a workflow smoke test.
 
@@ -23,6 +23,8 @@ Follow [implementation and release readiness](implementation.md#delivery-stages)
 | Cooking: The Book               | Single-target packaging, owned preferences/workflow tests, and recipe/interaction qualification         | Review first; preserve its owner and native checks      |
 
 Find the actual maintained branch/worktree and dirty state before relying on a checkout. Review or sample configuration does not establish acceptance. Coordinate filename changes with consumers that reference them. Do not change an installed instance or provider project as a side effect of source adoption.
+
+Targets must resolve before project checks. If an existing build embeds them in executable build code, extract one data owner consumed by both the build and workflow rather than adding a second handwritten matrix.
 
 ## Per-project checklist
 
