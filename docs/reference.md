@@ -44,6 +44,8 @@ Optional security consumes the retained Linux inventories rather than rebuilding
 
 [Release manifests](../schemas/release-manifest.schema.json) hash distribution payloads and the source archive. Both checksum files include that manifest; the manifest does not hash itself. Generated and selected notes have separate hashes. An explicitly supplied reviewed notes file is preserved alongside the generated notes. `git-cliff` runs without executable hooks, for the exact checked-out release tag and the caller's configuration.
 
+For exact local reproduction of the Linux-hosted source ZIP, invoke staging with `TZ=UTC`, for example, `TZ=UTC python -m mc_mod_workflows --root <caller> release v1.2.3 --stage-only`. Replace the caller path and tag with the selected clean source. Git's ZIP DOS timestamps inherit the process time zone; identical file contents can otherwise produce different archive bytes. Keep the published archive and checksums unchanged.
+
 [Release results](../schemas/release-result.schema.json) and [provider results](../schemas/provider-result.schema.json) identify the attempted operation and effects. GitHub release and provider receipts live in distinct paths on the caller's `provider-publications` branch. Updates use compare-and-swap plus read-back. Keep this branch: Actions artifact expiry must not erase write history.
 
 ## Recover an interrupted operation
