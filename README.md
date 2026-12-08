@@ -23,6 +23,7 @@ These checks inspect this repository. They do not build a mod, launch Minecraft,
 ## Read the design
 
 - [Workflow standard](docs/design.md): build, qualification, release, artifact names, and recovery contracts.
+- [Implementation and release readiness](docs/implementation.md): missing contracts and acceptance before adoption.
 - [Adoption](docs/adoption.md): staged extraction and consumer review.
 - [Verification](docs/verification.md): executed checks and remaining qualification.
 - [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).

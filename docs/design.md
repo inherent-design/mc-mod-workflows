@@ -2,6 +2,8 @@
 
 This is the intended mod workflow contract. Only this repository's development checks are implemented. Configuration/result schemas and reusable mod workflows must be defined and tested before adoption.
 
+[Implementation and release readiness](implementation.md) specifies the planned entry points, execution identities, result boundaries, and staged acceptance. The existing release procedure is a baseline to extract, not evidence that those common records already exist.
+
 ## Procedure
 
 1. Check the source using the project's required tests, OS/toolchain matrix, docs checks, security inventories, and packaging checks.

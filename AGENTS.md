@@ -2,6 +2,8 @@
 
 Build a shared procedure for Minecraft mods. Follow the current contracts in [design](docs/design.md) and keep implemented behavior separate from planned reusable workflows. The README owns discovery, development owns commands, adoption owns rollout, and verification owns tested observations. Personal intents and checkpoints belong in Moment, outside this repository.
 
+Keep the main checkout at `~/production/mc/mc-mod-workflows/main`. Place new task worktrees beside `main` under `~/production/mc/mc-mod-workflows/`, using descriptive names. Preserve active work and recovery references, and verify completion before pruning finished branches or checkouts.
+
 Prefer re:form's proven conventions unless an inspected consumer has a better fit. Review consumer source read-only until its migration is selected. Preserve product-specific native/GPU/security checks and one authoritative target source. A successful build is not native qualification. Modpacks, datapacks, and resource packs are outside the initial implementation.
 
 Promote checked files without rebuilding. Preserve published assets, source identities, original receipts, partial effects, and uncertain outcomes. Never reset a receipt, remove required metadata, or repeat an uncertain upload to obtain success. Provider publication is initially enabled only for re:form. Scope secrets to selected jobs and keep them out of plans, logs, artifacts, PR builds, and source.
