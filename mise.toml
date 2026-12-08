@@ -21,7 +21,7 @@ description = "Validate GitHub workflow syntax"
 run = "actionlint"
 
 [tasks.test]
-description = "Run offline documentation-checker regression tests"
+description = "Run offline configuration, execution, release, and recovery tests"
 run = "python3 -m unittest discover -s tools/tests -v"
 run_windows = "python -m unittest discover -s tools/tests -v"
 

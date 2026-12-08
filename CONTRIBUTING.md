@@ -1,17 +1,17 @@
 # Contributing
 
-Start with the [workflow standard](docs/design.md) and [adoption stages](docs/adoption.md). The current repository checks are documented in [development](docs/development.md). Reusable mod workflows are not available yet.
+Read the [procedure](docs/design.md), [code owners](docs/implementation.md), and [development commands](docs/development.md) before changing a shared contract.
 
-## Make a change
+## Make and check a change
 
-Use a focused branch from `main`. Run `mise install`, make the change, then run `mise run check`. Format Markdown with `mise run format:markdown`; keep prose unwrapped. Update the document that owns the affected contract and check examples against implemented commands.
+Use a focused branch from `main`. Run `mise install`, make the change, format Markdown with `mise run format:markdown`, and run `mise run check`. Keep prose unwrapped and update the document that owns the affected behavior. Changes to modeled release/upload guards also require the [decision checks](docs/development.md#check-decision-models).
 
-For behavior changes, test the meaningful failure boundary as well as success. Preserve identities, required metadata, confirmed partial effects, and uncertainty. Use local fixtures for publication tests unless a live operation is explicitly selected. Never use personal worlds, installed clients, or real provider uploads as an ordinary unit fixture.
+Test meaningful success and failure boundaries. Preserve source identities, required metadata, confirmed partial effects, and uncertainty. Use simulated services for publication tests unless a live operation is explicitly selected. Ordinary fixtures must not use personal worlds, installed clients, or real provider uploads.
 
-Consumer source is review material until adoption is selected. Record which revision and actual target shape informed a change. A dirty checkout may supply observations, but it is not a reproducible released baseline. Preserve unrelated work and coordinate ownership before changing another repository.
+Consumer code is review material until its owner selects adoption. Record the source revision and actual target shape informing a change. Preserve unrelated work, and coordinate ownership before editing another repository. A dirty checkout may inform design but is not a reproducible release baseline.
 
 ## Submit
 
-Use conventional commits such as `docs(design): define release result fields` or `fix(receipts): preserve an accepted provider ID`. Describe the concrete problem, resulting behavior, actual checks, and limitations. Workflow references use inspected full commit SHAs; tool versions belong in `mise.toml`. Do not add run trees, credentials, generated caches, or copied consumer artifacts to Git.
+Use conventional commits, such as `fix(receipts): retain published release after dispatch failure`. Describe the problem, resulting behavior, checks, and limits. Keep full-SHA workflow pins and generated wrappers coherent. Tool versions belong in their owning configuration. Do not commit credentials, run trees, generated caches, or consumer artifacts.
 
-Contributions use [Apache-2.0](LICENSE). Preserve relevant copyright and third-party notices when adapting source. Report security issues through the private route in [SECURITY.md](SECURITY.md).
+Contributions use [Apache-2.0](LICENSE). Preserve source notices and attribution. Report vulnerabilities through [security reporting](SECURITY.md).

@@ -1,50 +1,51 @@
-# Adoption
+# Configure or upgrade a mod
 
-Re:form is the selected pilot; other consumer migrations remain owner-selected. Follow the contracts in [design](design.md) and qualify each rollout. Project/meta filename assumptions may change with the selected rollout; immutable published assets do not.
+Use the shared workflows to replace copied check, release, and provider orchestration. Keep the mod's target definitions, build commands, runtime behavior, and product-specific qualification. Source adoption does not install files, publish a mod, or change a provider page.
 
-Follow [implementation and release readiness](implementation.md#delivery-stages) for the required exits. Prepare re:form first; other consumer releases are not a prerequisite for its pilot. A provider upload or a new product version is not a workflow smoke test.
+## Identify the existing owners
 
-## Order
+Before editing, locate the maintained checkout and record its source revision and unrelated changes. Identify these inputs:
 
-1. Complete the shared configuration, filenames, task/result schemas, and upgrade contract against inspected mod shapes.
-2. Extract re:form's working implementation, preserving old plans and receipts. Compare generated selections and meaningful metadata before changing publication wiring.
-3. Adopt the shared entry points in re:form at a pinned tooling revision. Exercise provider delivery only during a selected release or safe exact-match verification.
-4. Qualify the single-target and alternative multi-target consumer shapes, then their selected rollouts. Keep provider delivery disabled outside re:form.
-5. Maintain one operating guide and explicit upgrades of each consumer's tooling pin.
+| Input               | What to preserve                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| Version and targets | Existing version property, stable target keys, game/loader/Java facts, and dependency pins  |
+| Packaging           | Installable/remapped binaries, source JARs, optional POMs, and exact output paths           |
+| Required checks     | Build, tests, docs, native/GPU/formal checks, and their actual acceptance boundaries        |
+| Security            | Inventory tasks, caller-relative scanner configuration, thresholds, and reviewed exceptions |
+| Release policy      | Main branch, draft/publication approval, channel, notes, and retained receipts              |
+| Provider delivery   | Disabled, one platform, or both; enabled project IDs and complete dependency relationships  |
 
-## Planned review material
+Use one target owner consumed by both build and workflow. If target facts exist only inside executable build logic, extract that data rather than creating a second handwritten matrix. Shared source JARs may map to distinct canonical output names; declare the actual input instead of inventing a source target.
 
-| Project                         | Review focus                                                                                            | Adoption boundary                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| re:form                         | Proven four-target packaging, exact-source release selection, security, receipts, and provider recovery | Baseline and first shared-workflow adopter              |
-| Skyweave: Compatibility Patches | Single NeoForge target, release notes, shared sources, and required native/owner checks                 | Check and GitHub release support                        |
-| Lootr: Styled                   | Four targets, alternate names/staging, immutable artifacts, and native UI qualification                 | Check and GitHub release support                        |
-| Moxy                            | Fabric/NeoForge renderer, platform packaging, GPU qualification, and current product readiness          | Review first; a shared build must not certify rendering |
-| Cooking: The Book               | Single-target packaging, owned preferences/workflow tests, and recipe/interaction qualification         | Review first; preserve its owner and native checks      |
+## Configure and generate wrappers
 
-Find the actual maintained branch/worktree and dirty state before relying on a checkout. Review or sample configuration does not establish acceptance. Coordinate filename changes with consumers that reference them. Do not change an installed instance or provider project as a side effect of source adoption.
+Select an inspected full commit from a [published tooling release](https://github.com/inherent-design/mc-mod-workflows/releases). Check it out separately from the mod. Create `mod-workflows.json` using the [schema and reference](reference.md); start with providers disabled unless delivery is selected.
 
-Targets must resolve before project checks. If an existing build embeds them in executable build code, extract one data owner consumed by both the build and workflow rather than adding a second handwritten matrix.
-
-## Configure a mod
-
-Create `mod-workflows.json` from the [configuration schema and command reference](reference.md), binding the mod's existing target, version, task, and security owners. Select an inspected full commit from a published tooling release. Check out that commit separately from the mod, then validate and generate its wrappers:
+Run these commands from the tooling checkout, replacing both paths:
 
 ```sh
-PYTHONPATH="/path/to/tooling" python3 -m mc_mod_workflows --root "/path/to/mod" validate
-PYTHONPATH="/path/to/tooling" python3 -m mc_mod_workflows --root "/path/to/mod" wrappers
-PYTHONPATH="/path/to/tooling" python3 -m mc_mod_workflows --root "/path/to/mod" wrappers --check
+export PYTHONPATH="/path/to/tooling"
+python3 -m mc_mod_workflows --root "/path/to/mod" validate
+python3 -m mc_mod_workflows --root "/path/to/mod" wrappers
+python3 -m mc_mod_workflows --root "/path/to/mod" wrappers --check
 ```
 
-Replace both example paths with your checkout paths. Validation reads configuration; wrapper generation writes the caller's workflow files. Review those files before committing. These commands do not build the mod or publish anything. Bind Windows commands to the native build wrapper rather than assuming `bash` selects a configured Windows environment. Start with providers disabled unless their rollout is selected.
+Validation resolves configuration without running project commands. Rendering writes the mod's workflow wrappers; inspect their diff before committing. Running from the tooling checkout avoids importing a stale package from another current directory. Commands do not publish anything at this stage.
 
-## Per-project checklist
+Bind Windows commands through the native Windows wrapper. Select Main pushes, PRs, and manual checks by default; use `checks.pushBranches` for a deliberate override. Keep the eligible release branch explicit. Configure the optional inventory-only security schedule through the shared entry, not a copied scanner workflow.
 
-- Identify the authoritative target/pin source and exact installable/remapped outputs.
-- Bind common tasks and record the current required checks, including product-specific native/GPU gates.
-- Generate the release manifest from inspected files, not handwritten copies of target facts.
-- Compare old/new asset selection, notes/channel, and meaningful metadata. Preserve historic receipt keys and IDs.
-- Add a full-SHA shared-workflow reference, with only selected capabilities and secrets.
-- Run required and affected checks; report omissions and failure/recovery outcomes.
-- Update filename assumptions, download references, locks, and metadata in the relevant owner-selected repositories.
-- Exercise the selected real release path and hand off exact identities. Do not manufacture a product release for a dry run.
+## Qualify the change
+
+Run the configured local check and security commands, then compare selected payloads and metadata with the prior procedure. Exercise meaningful refusals, including wrong source/tag, missing inventory, conflicting artifact, and disabled capability. Keep exact advisory policies and scanner severity thresholds; do not broaden exemptions to make adoption pass.
+
+A local check lacks hosted run identity and cannot qualify release promotion. A cold hosted check also needs every declared dependency. For a private candidate, provision an explicitly reviewed input lane or retain that limitation; do not publish it, substitute a public version, or weaken its digests for a workflow test.
+
+Retire replaced orchestration and duplicate tests once the shared owner covers their contracts. Retain mod-specific native, formal, security, and domain tests. Update filenames in the selected consumer's metadata and download references together. Preserve published names, old assets, and the `provider-publications` receipt branch.
+
+Use a real, separately selected release for live acceptance. Do not create a product version or provider upload merely to smoke-test workflows. [Verification](verification.md) records the current synthetic, pilot, and consumer coverage.
+
+## Upgrade a pin
+
+Review the source and migration notes between the old and selected commits. Update the one `tooling.sha`, render wrappers from that exact checkout, and run `wrappers --check` plus affected caller checks. Commit the pin and generated wrappers together. Renovate deliberately does not update those references independently.
+
+When disabling a capability, review and remove its named shared-generated wrapper. Rendering refuses a stale managed file before changing other wrappers; it never deletes caller-authored workflows automatically. Keep old receipts and original release data usable across upgrades.

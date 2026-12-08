@@ -2,7 +2,7 @@
 
 This is the shared mod workflow contract. Versioned configuration/results and reusable entries are implemented; [verification](verification.md) identifies their tested scope.
 
-[Implementation and release readiness](implementation.md) specifies the entry points, execution identities, result boundaries, and staged acceptance. The existing release procedure is a baseline to extract, not evidence that those common records already exist.
+[Implementation](implementation.md) maps the shared entry points and code owners. [Adoption](adoption.md) applies this procedure to a mod; [the reference](reference.md) defines commands and records.
 
 ## Procedure
 
@@ -45,7 +45,7 @@ Use stable machine target keys and derive names from the actual project/version/
 
 Do not duplicate the handwritten target matrix in another configuration. The release manifest is generated from target owners and inspected files. Bind the manifest's integrity without recursive self-hashing. Current tooling may process old release data without executing its scripts; use that release's original config/target facts when constructing intent.
 
-Common records are `check-result.json`, `release-manifest.json`, `release-result.json`, and, when selected, `provider-result.json`. Version their schemas and define absence, unknown fields, statuses, exit behavior, and migration. Preserve check-level results and actual omissions. Human output derives from these records; progress belongs off JSON stdout. These records are emitted by the shared commands; repository self-checks remain a separate lane.
+Common records are `check-result.json`, `release-manifest.json`, `release-result.json`, and, when selected, `provider-result.json`. Their schemas define field presence, unknown-field refusal, and statuses; the command reference defines exits and recovery. Preserve check-level results and actual omissions. Human output derives from these records; progress belongs off JSON stdout. These records are emitted by the shared commands; repository self-checks remain a separate lane.
 
 ## Shared entry points
 
@@ -61,8 +61,8 @@ Keep publishing credentials out of PR/build jobs and source. Validate source, ta
 
 Store publication state in the caller's repository. Serialize its writes without cancelling an entered upload; use compare-and-swap receipts. Lost acknowledgements require reconciliation, not a new upload. Retain successes when another target fails. This does not provide a cross-provider transaction.
 
-Keep old receipt identities and digests usable after extraction. A new planner or schema cannot make an old accepted upload disappear. re:form's narrow historical pre-entry recovery exception remains source-specific; it is not a general reset command.
+Keep old receipt identities and digests usable after extraction. A new planner or schema cannot make an old accepted upload disappear. The historical re:form pre-entry recovery exception remains source-specific; it is not a general reset command.
 
-Submit declared CurseForge Java IDs, while excluding Java tags from its read-back comparison/output under the confirmed policy. Other metadata stays checked. Verify authenticated metadata and actual download hashes separately from moderation, anonymous access, and search visibility. Do not claim public availability from a private delivery.
+Submit declared CurseForge Java IDs. CurseForge does not expose those tags through the selected read API, so its verification output excludes that comparison under the confirmed policy. Other metadata stays checked. Verify authenticated metadata and actual download hashes separately from moderation, anonymous access, and search visibility. Do not claim public availability from a private delivery.
 
 GitHub releases published with `GITHUB_TOKEN` may not trigger a separate published-event workflow. Provide explicit selected dispatch for that path and retain published-event/manual paths where appropriate. Duplicate triggers reconcile the same intent.

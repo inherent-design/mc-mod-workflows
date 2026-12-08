@@ -1,7 +1,7 @@
 # Security reporting
 
-Report vulnerabilities privately through [GitHub security advisories](https://github.com/inherent-design/mc-mod-workflows/security/advisories/new). If private reporting is unavailable, contact the organization maintainers privately before disclosing details. Do not post tokens, player data, or uncertain publication receipts in a public issue.
+Report vulnerabilities privately through [GitHub security advisories](https://github.com/inherent-design/mc-mod-workflows/security/advisories/new). If private reporting is unavailable, contact the organization maintainers privately. Do not post tokens, player data, or uncertain publication receipts in public issues.
 
-Include the workflow/tooling revision, caller source revision, affected input or permission boundary, reproduction, and observed effects. Sanitize examples without changing the behavior being reported.
+Include the tooling and caller revisions, affected permission/input boundary, reproduction, and observed effects. Sanitize examples without changing the behavior under review.
 
-The current bootstrap checks make no provider writes and need no provider credentials. Future publishing code must separate untrusted build inputs from credentialed jobs, retain uncertain effects, validate artifact identity, and reconcile before retrying a creation. [Design](docs/design.md#trust-and-recovery) owns these requirements; their presence in documentation does not mean the publisher has been implemented.
+Publishing jobs can create releases and provider files; repository self-checks and ordinary mod builds do not need provider credentials. Keep untrusted build inputs separate from credentialed effects, validate selected files and identities, and retain durable receipts. If a write may have entered, reconcile its state before retrying. [Trust and recovery](docs/design.md#trust-and-recovery) defines these boundaries; [verification](docs/verification.md) states what has been exercised.

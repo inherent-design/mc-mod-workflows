@@ -1,16 +1,25 @@
 # Minecraft mod workflows
 
-Shared build and release procedures for Minecraft mods, with consistent artifact names, release metadata, and results. Each mod keeps its own targets, product checks, release decisions, and credentials.
+Shared GitHub Actions and Python commands for checking Minecraft mods, preparing GitHub releases from checked files, and optionally delivering them to Modrinth and CurseForge. Each mod configures its existing targets, build commands, security policy, and release approval.
 
-## Status
+## Use in a mod
 
-Reusable mod checks, GitHub release preparation, and optional provider delivery share locally callable Python tooling and versioned configuration/results. Use an inspected commit from the [published tooling](https://github.com/inherent-design/mc-mod-workflows/releases) as the configuration pin. See [verification](docs/verification.md) for source-bound qualification and adoption coverage.
+Start with [adoption](docs/adoption.md). Select an inspected [tooling release](https://github.com/inherent-design/mc-mod-workflows/releases), bind its full commit in `mod-workflows.json`, and generate the small workflow wrappers. The same commands run locally and in Actions; a mod does not need a copy of the shared release scripts.
 
-The design starts from re:form's exercised release procedure. Provider publishing is a separate, optional workflow: enable neither platform, Modrinth, CurseForge, or both. Modpacks remain with empack; datapacks and resource packs are deferred.
+Checks retain source identities, commands, results, and artifacts. Release preparation selects successful checks for the exact main commit, compares the configured outputs, and prepares a draft without rebuilding. Provider delivery is separate: enable neither platform, Modrinth only, CurseForge only, or both. Existing matching uploads are reused; uncertain writes require reconciliation.
 
-## Develop
+Product-specific native, GPU, and gameplay checks remain with the mod. This project supports mod releases; modpacks remain with empack, and datapack/resource-pack support is deferred. [Verification](docs/verification.md) distinguishes exercised behavior from remaining live delivery and visibility checks.
 
-Install Python 3.13 or newer and [mise](https://mise.jdx.dev/), then run from the repository root:
+## Documentation and development
+
+- [Configure or upgrade a mod](docs/adoption.md).
+- [Commands, configuration, and result formats](docs/reference.md).
+- [Renovate and security maintenance](docs/maintenance.md).
+- [Procedure and recovery guarantees](docs/design.md).
+- [Develop and test the tooling](docs/development.md).
+- [Report a security issue](SECURITY.md).
+
+For repository checks, install Python 3.13 or newer and [mise](https://mise.jdx.dev/), then run from this checkout:
 
 ```sh
 mise trust
@@ -18,18 +27,8 @@ mise install
 mise run check
 ```
 
-These checks inspect this repository. They do not build a mod, launch Minecraft, create a release, or contact a mod provider. [Development](docs/development.md) describes the individual commands and their limits.
-
-## Read the design
-
-- [Workflow standard](docs/design.md): build, qualification, release, artifact names, and recovery contracts.
-- [Implementation and release readiness](docs/implementation.md): implementation boundaries and acceptance before adoption.
-- [Configuration and commands](docs/reference.md): schemas, local commands, records, and recovery.
-- [Adoption](docs/adoption.md): staged extraction and consumer review.
-- [Maintenance](docs/maintenance.md): Renovate, Trivy, schedules, and explicit upgrades.
-- [Verification](docs/verification.md): executed checks and remaining qualification.
-- [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).
+These self-checks do not build a mod, launch Minecraft, create a release, or upload provider files. See [contributing](CONTRIBUTING.md) before changing shared contracts.
 
 ## License
 
-An inherent.design project by inherent.design contributors, licensed under [Apache-2.0](LICENSE). [NOTICE](NOTICE) records reused source and third-party boundaries.
+An inherent.design project, licensed under [Apache-2.0](LICENSE). [NOTICE](NOTICE) records adapted source and third-party boundaries.

@@ -1,7 +1,9 @@
 # Minecraft mod workflows
 
-This patch runs dependency and secret scans from the checked caller repository. Relative ignore files and other scanner configuration references keep the same meaning as local scans.
+Configure shared checks, GitHub release preparation, and optional Modrinth/CurseForge delivery through one tooling pin and generated wrappers. Existing checked files are promoted without rebuilding, with original receipt identities and uncertain effects preserved.
 
-A shared composite action installs pinned Trivy, reuses its database cache, and writes scanner reports outside the caller source. The existing ownership review and sanitized secret-summary gate remain required. Configuration/result formats and provider identities are unchanged.
+This release adds inventory-only scheduled/manual security, configurable push branches, exact advisory reviews with UTC expiry, optional required-package checks, a shared Renovate preset, and explicit provider selection for mods. Existing stricter caller policies remain intact; scanner configuration owns severity filtering.
 
-The previous releases remain immutable. Native/GPU qualification stays with each mod, and provider delivery remains scoped to re:form.
+Disabled capabilities refuse stale shared-generated wrappers. Invalid security policies refuse before inventory work. Failed provider-workflow dispatch retains the already published GitHub release in its diagnostic and terminal record.
+
+[Adoption](docs/adoption.md) explains clean replacement and upgrades. [Verification](docs/verification.md) separates local/hosted coverage, finite Bend/Lean checks, and remaining live provider limits. Native qualification and release approval remain with each mod.

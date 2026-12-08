@@ -6,7 +6,7 @@ Keep the main checkout at `~/production/mc/mc-mod-workflows/main`. Place new tas
 
 Prefer re:form's proven conventions unless an inspected consumer has a better fit. Review consumer source read-only until its migration is selected. Preserve product-specific native/GPU/security checks and one authoritative target source. A successful build is not native qualification. Modpacks, datapacks, and resource packs are outside the initial implementation.
 
-Promote checked files without rebuilding. Preserve published assets, source identities, original receipts, partial effects, and uncertain outcomes. Never reset a receipt, remove required metadata, or repeat an uncertain upload to obtain success. Provider publication is initially enabled only for re:form. Scope secrets to selected jobs and keep them out of plans, logs, artifacts, PR builds, and source.
+Promote checked files without rebuilding. Preserve published assets, source identities, original receipts, partial effects, and uncertain outcomes. Never reset a receipt, remove required metadata, or repeat an uncertain upload to obtain success. Provider publication is optional per mod and per platform; enable it only when the owner selects delivery. Scope secrets to selected jobs and keep them out of plans, logs, artifacts, PR builds, and source.
 
 Keep Markdown prose unwrapped, use relative repository links, and describe effects in plain language. Keep versions for pins, contracts, compatibility, and historical observations. Update the owner of a fact instead of creating another release diary. Follow the project documentation rewrite guidance supplied with the task; do not import another project's identity or unrelated operating rules.
 

@@ -1,9 +1,16 @@
 # Documentation
 
-Start with [development](development.md) to run the available repository checks. [Verification](verification.md) records what has actually been exercised.
+Choose the task you need to complete:
 
-The [workflow standard](design.md) defines the intended common procedure and contracts. [Adoption](adoption.md) separates baseline extraction from consumer rollout. Those documents describe future mod workflows, not implemented commands.
+| Task                                                      | Guide                                                                |
+| --------------------------------------------------------- | -------------------------------------------------------------------- |
+| Configure a mod or upgrade its tooling pin                | [Adoption](adoption.md)                                              |
+| Run checks, stage a draft, or reconcile delivery          | [Command and configuration reference](reference.md)                  |
+| Configure dependency updates and scheduled security       | [Maintenance](maintenance.md)                                        |
+| Understand artifact identity, release order, and recovery | [Workflow standard](design.md)                                       |
+| Find code and contract owners                             | [Implementation](implementation.md)                                  |
+| Change or test this project                               | [Development](development.md) and [contributing](../CONTRIBUTING.md) |
+| Assess actual coverage and remaining limits               | [Verification](verification.md)                                      |
+| Report a vulnerability                                    | [Security reporting](../SECURITY.md)                                 |
 
-[Implementation and release readiness](implementation.md) defines the entry points, configuration and result boundaries, and acceptance before replacing a mod's pipeline.
-
-Project-wide contribution and security guidance live in [CONTRIBUTING.md](../CONTRIBUTING.md) and [SECURITY.md](../SECURITY.md).
+The [README](../README.md) introduces the project. Schemas and the reference define implemented contracts; verification records exact observations rather than extending those contracts.

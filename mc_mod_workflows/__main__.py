@@ -62,6 +62,8 @@ def main(argv=None):
     d=sub.add_parser('deliver-release');d.add_argument('--directory',required=True);d.add_argument('--security-report',type=Path)
     pr=sub.add_parser('providers');pr.add_argument('tag');pr.add_argument('--mode',choices=['plan','preflight','publish','reconcile','verify'],default='plan');pr.add_argument('--provider',choices=['all','modrinth','curseforge'],default='all');pr.add_argument('--target');pr.add_argument('--expected-plan');pr.add_argument('--output')
     args=p.parse_args(argv);root=args.root.resolve()
+    result=None
+    provider_dispatch_pending=False
     try:
         config=load(root,args.config)
         if args.command=='validate':
@@ -133,6 +135,7 @@ def main(argv=None):
             from .contracts import validate
             validate('release-result',result);write_json(work/'release-result.json',result)
             if record and record['state']=='published' and providers_on_publication(config):
+                provider_dispatch_pending=True
                 subprocess.run(['gh','workflow','run','providers.yml','--repo',api.repository,
                     '--ref',config['release']['branch'],'-f','tag='+args.tag,'-f','mode=publish'],check=True)
         elif args.command=='deliver-release':
@@ -153,6 +156,7 @@ def main(argv=None):
             write_json(directory.parent/'delivery/receipt.json',record)
             write_json(directory.parent/'delivery/release-result.json',result)
             if record['state']=='published' and providers_on_publication(config):
+                provider_dispatch_pending=True
                 subprocess.run(['gh','workflow','run','providers.yml','--repo',api.repository,
                     '--ref',config['release']['branch'],'-f','tag='+manifest['tag'],'-f','mode=publish'],check=True)
         else:
@@ -165,25 +169,31 @@ def main(argv=None):
     except (Refused,ProviderRefused,HttpFailure,UnknownWrite,OSError,ValueError,KeyError,TypeError,subprocess.CalledProcessError) as error:
         # Only controlled exceptions have display-safe details. A traceback/remote body may contain secrets.
         reason=str(error) if isinstance(error,(Refused,ProviderRefused,HttpFailure,UnknownWrite)) else 'Operation failed; inspect retained inputs and receipts before retrying.'
-        if args.command in {'release','providers'} and re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+',args.tag):
+        effects=result.get('effects',[]) if isinstance(result,dict) else []
+        if provider_dispatch_pending:
+            reason='GitHub release is published. Provider workflow dispatch was not confirmed; check Actions and the retained release receipt before dispatching again.'
+        tag=getattr(args,'tag',None) or (result.get('tag') if isinstance(result,dict) else None)
+        if args.command in {'release','deliver-release','providers'} and tag and re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+',tag):
             try:
                 from .contracts import validate
                 from . import __version__
                 from .checking import TOOL_ROOT
-                record={'schemaVersion':1,'kind':'release' if args.command=='release' else 'providers',
+                record={'schemaVersion':1,'kind':'providers' if args.command=='providers' else 'release',
                     'status':'unknown' if isinstance(error,UnknownWrite) else 'failed',
                     'operation':args.command,'source':{'repository':config['project']['repository'],'sha':git(root,'rev-parse','HEAD')},
                     'tooling':{**config['tooling'],'sha':git(TOOL_ROOT,'rev-parse','HEAD'),'version':__version__},
-                    'tag':args.tag,'intentDigest':digest({'configuration':config,'tag':args.tag,'operation':args.command}),
-                    'effects':[],'reason':reason+' Durable receipts may contain earlier effects; empty terminal effects do not prove no writes.',
+                    'tag':tag,'intentDigest':result['intentDigest'] if isinstance(result,dict) and 'intentDigest' in result else digest({'configuration':config,'tag':tag,'operation':args.command}),
+                    'effects':effects,'reason':reason+(' Durable receipts retain the full operation history; listed effects do not imply all deliveries completed.' if effects else ' Durable receipts may contain earlier effects; empty terminal effects do not prove no writes.'),
                     'details':'operation-error.json'}
-                validate('release-result' if args.command=='release' else 'provider-result',record)
+                validate('provider-result' if args.command=='providers' else 'release-result',record)
                 path=beneath(root,'build/mod-workflows/failures/'+str(time.time_ns()))
                 write_json(path/'operation-error.json',{'reason':reason,'terminalOnly':True})
                 write_json(path/(record['kind']+'-result.json'),record)
             except (OSError,ValueError,KeyError,subprocess.CalledProcessError):
                 pass # Original failure remains nonzero even when recording is unavailable.
-        print(json.dumps({'status':'failed','reason':reason}),file=sys.stderr)
+        terminal={'status':'failed','reason':reason}
+        if effects:terminal['effects']=effects
+        print(json.dumps(terminal),file=sys.stderr)
         return 1
 
 if __name__=='__main__':sys.exit(main())

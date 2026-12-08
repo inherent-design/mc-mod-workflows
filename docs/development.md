@@ -28,9 +28,9 @@ The hosted Check workflow runs the same checks on Linux, Windows, and Intel macO
 
 ## Change boundaries
 
-Implement the next contract in [design](design.md), with meaningful positive and negative cases. Keep config, generated facts, receipts, and human summaries separate. Do not implement consumer-specific paths in shared code or copy another project's release diary into this repository.
+Change the affected contract in [design](design.md) and its implementation together, with meaningful positive and negative cases. Keep config, generated facts, receipts, and human summaries separate. Do not implement consumer-specific paths in shared code or copy another project's release diary into this repository.
 
-Use [adoption](adoption.md) for the rollout order. New consumer references are inspected data until their owner selects migration. A generated sample is not evidence that a product's release works.
+Use [adoption](adoption.md) for caller migration and upgrades. New consumer references are inspected data until their owner selects migration. A generated sample is not evidence that a product's release works.
 
 ## Check decision models
 
