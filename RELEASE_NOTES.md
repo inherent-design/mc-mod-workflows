@@ -1,9 +1,7 @@
 # Minecraft mod workflows
 
-The first release provides pinned reusable build, GitHub release, and optional provider-delivery workflows, backed by the same local Python commands.
+This patch corrects the local-command test fixture on Windows. It preserves required OS variables while removing GitHub execution context, and retains both the earlier plan files and the follow-up command assertions.
 
-Configuration and result schemas bind source/tooling identities, actual target shapes, commands, diagnostics, and artifact hashes. Release preparation selects exact successful checks, compares runner outputs, rescans retained dependencies without rebuilding, and stages a manifest, source archive, checksums, and inspected notes.
+The tooling's own checks now run on Linux, Windows, and Intel macOS before its checked source archive can be promoted. Configuration/result formats, reusable mod workflows, provider identities, and publication behavior are unchanged.
 
-GitHub and provider writes retain durable intent and reconcile partial or uncertain outcomes. The re:form provider profile preserves historical receipt keys and IDs. Other mods can adopt checks and GitHub drafts without provider credentials.
-
-See the command reference and verification record before adopting. Native/GPU qualification remains with each product. Initial provider support is limited to re:form; modpacks, datapacks, and resource packs are outside this release.
+The published predecessor remains immutable. Native/GPU qualification stays with each mod, and provider delivery remains scoped to re:form.
