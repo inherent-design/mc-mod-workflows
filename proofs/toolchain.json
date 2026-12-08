@@ -1,0 +1,6 @@
+{
+  "bend": "2.0.40",
+  "bendSource": "https://github.com/bendlang/bend/releases/tag/v2.0.40",
+  "lean": "4.34.0",
+  "leanSource": "https://github.com/leanprover/lean4/releases/tag/v4.34.0"
+}

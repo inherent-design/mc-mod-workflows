@@ -8,9 +8,11 @@ The suite covers configuration and target shapes, actual child-process failures 
 
 ## Consumer contract upgrade
 
-The development suite passes 116 tests, including exact advisory identity/expiry, required-package completeness, inventory-only execution/failure retention, branch/schedule rendering, and all provider selections. Replaying Cooking's retained 90-package report against its unchanged policy yields the same twelve reviewed advisory identities and zero blockers. The original re:form package-policy result also remains exact. Generic provider planning uses real staged archives with simulated remote metadata; no upload, live permission, moderation, or visibility acceptance is claimed.
+The development suite passes 117 tests, including exact advisory identity/expiry, required-package completeness, inventory-only execution/failure retention, branch/schedule rendering, and all provider selections. Replaying Cooking's retained 90-package report against its unchanged policy yields the same twelve reviewed advisory identities and zero blockers. The original re:form package-policy result also remains exact. Generic provider planning uses real staged archives with simulated remote metadata; no upload, live permission, moderation, or visibility acceptance is claimed.
 
 The new Renovate preset validates against the published Renovate schema, and its JavaScript regular expressions compile. App installation and actual bot execution are unverified. Hosted maintenance and consumer uptake remain separate qualification boundaries from these local checks.
+
+Bend and Lean independently accept the stated decision laws. The compiled Bend model agrees with Python on 128 source-context decisions, sixteen upload-entry decisions, and four provider-trigger decisions. The kernel refuses a broken uncertain-upload guard; the implementation bridge refuses an always-accept eligibility adapter. The original bridge failure omitted run ID/attempt context and is retained separately; the corrected model includes it. This is finite conformance under explicit assumptions with simulated services, not a proof of the whole Python program, YAML/GitHub execution, filesystems, checksums, provider durability, or native behavior.
 
 ## Hosted workflow and promotion checks
 

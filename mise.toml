@@ -24,3 +24,7 @@ run = "actionlint"
 description = "Run offline documentation-checker regression tests"
 run = "python3 -m unittest discover -s tools/tests -v"
 run_windows = "python -m unittest discover -s tools/tests -v"
+
+[tasks."check:proofs"]
+description = "Check pinned Bend/Lean decision models and Python conformance; requires local proof tools and Node"
+run = "python3 tools/check_proofs.py"
