@@ -26,6 +26,18 @@ Find the actual maintained branch/worktree and dirty state before relying on a c
 
 Targets must resolve before project checks. If an existing build embeds them in executable build code, extract one data owner consumed by both the build and workflow rather than adding a second handwritten matrix.
 
+## Configure a mod
+
+Create `mod-workflows.json` from the [configuration schema and command reference](reference.md), binding the mod's existing target, version, task, and security owners. Select an inspected full commit from a published tooling release. Check out that commit separately from the mod, then validate and generate its wrappers:
+
+```sh
+PYTHONPATH="/path/to/tooling" python3 -m mc_mod_workflows --root "/path/to/mod" validate
+PYTHONPATH="/path/to/tooling" python3 -m mc_mod_workflows --root "/path/to/mod" wrappers
+PYTHONPATH="/path/to/tooling" python3 -m mc_mod_workflows --root "/path/to/mod" wrappers --check
+```
+
+Replace both example paths with your checkout paths. Validation reads configuration; wrapper generation writes the caller's workflow files. Review those files before committing. These commands do not build the mod or publish anything. Bind Windows commands to the native build wrapper rather than assuming `bash` selects a configured Windows environment. Start with providers disabled unless their rollout is selected.
+
 ## Per-project checklist
 
 - Identify the authoritative target/pin source and exact installable/remapped outputs.
