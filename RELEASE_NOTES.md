@@ -1,7 +1,7 @@
 # Minecraft mod workflows
 
-This patch corrects the local-command test fixture on Windows. It preserves required OS variables while removing GitHub execution context, and retains both the earlier plan files and the follow-up command assertions.
+This patch runs dependency and secret scans from the checked caller repository. Relative ignore files and other scanner configuration references keep the same meaning as local scans.
 
-The tooling's own checks now run on Linux, Windows, and Intel macOS before its checked source archive can be promoted. Configuration/result formats, reusable mod workflows, provider identities, and publication behavior are unchanged.
+A shared composite action installs pinned Trivy, reuses its database cache, and writes scanner reports outside the caller source. The existing ownership review and sanitized secret-summary gate remain required. Configuration/result formats and provider identities are unchanged.
 
-The published predecessor remains immutable. Native/GPU qualification stays with each mod, and provider delivery remains scoped to re:form.
+The previous releases remain immutable. Native/GPU qualification stays with each mod, and provider delivery remains scoped to re:form.

@@ -75,7 +75,7 @@ def main(argv=None):
                     'python':config['checks']['python'],'node':config['checks']['node'],
                     'mise':' '.join(config['checks']['mise']),'retention':config['checks']['retentionDays'],
                     'security':config['security']['enabled'],
-                    'scanner':'caller/'+config['security']['scannerConfig'] if config['security']['enabled'] else ''}
+                    'scanner':config['security']['scannerConfig'] if config['security']['enabled'] else ''}
             with open(os.environ['GITHUB_OUTPUT'],'a') as out:
                 for key,value in result.items():
                     out.write(key+'='+json.dumps(value,separators=(',',':'))+'\n')

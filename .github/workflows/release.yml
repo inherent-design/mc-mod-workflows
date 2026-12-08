@@ -54,28 +54,12 @@ jobs:
       - name: Stage exact checked distributions without effects
         id: stage
         run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" release "$RELEASE_TAG" --stage-only
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+      - uses: ./tooling/actions/security-scan
         if: fromJSON(steps.plan.outputs.security)
         with:
-          version: v0.76.2
-          trivy-config: ${{ fromJSON(steps.plan.outputs.scanner) }}
-          scan-type: fs
-          scan-ref: caller/${{ steps.stage.outputs.inventory }}
-          scanners: vuln
-          exit-code: '0'
-          format: json
-          output: dependencies.json
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        if: fromJSON(steps.plan.outputs.security)
-        with:
-          skip-setup-trivy: true
-          trivy-config: ${{ fromJSON(steps.plan.outputs.scanner) }}
-          scan-type: fs
-          scan-ref: caller
-          scanners: secret
-          exit-code: '0'
-          format: json
-          output: secrets.json
+          caller: caller
+          config: ${{ fromJSON(steps.plan.outputs.scanner) }}
+          inventory: ${{ github.workspace }}/caller/${{ steps.stage.outputs.inventory }}
       - name: Review current advisories and secrets against original ownership
         if: fromJSON(steps.plan.outputs.security)
         run: python -m mc_mod_workflows --root caller --config "$CONFIG_PATH" security --report dependencies.json --secrets secrets.json --output fresh-security-review.json
