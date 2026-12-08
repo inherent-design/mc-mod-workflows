@@ -128,7 +128,8 @@
     "profile": {
       "enum": [
         "release",
-        "maintenance"
+        "maintenance",
+        "security"
       ]
     },
     "version": {

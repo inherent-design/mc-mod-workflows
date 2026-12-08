@@ -18,3 +18,8 @@ at commit da5b5b3a05a8c57bf603eecaa7397d81b9692973. The original copyright
 remains with inherent.design contributors. The re:form provider profile and
 historical recovery witness remain product-specific; they are not generic
 Minecraft compatibility rules.
+
+The exact-advisory and required-package contracts in mc_mod_workflows/security.py
+were adapted from the Apache-2.0 classifier in inherent-design/cooking-the-book.
+Copyright remains with inherent.design contributors. No consumer assets or
+product qualification are included.

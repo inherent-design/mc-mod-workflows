@@ -4,15 +4,16 @@ The shared workflows and local commands implement the contracts below. Hosted qu
 
 ## Public entry points
 
-Keep three reusable workflows backed by the same locally callable Python implementation:
+Keep four reusable workflows backed by the same locally callable Python implementation:
 
 | Entry           | Responsibility                                                                               | Credentials                                                       |
 | --------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `build.yml`     | Configured checks, distributions, failure diagnostics, and checked source/artifact facts     | Read-only; no publishing tokens                                   |
 | `release.yml`   | Select exact checks, compare runner outputs, and stage or prepare a draft without rebuilding | Read access for selection; write access only for selected effects |
+| `security.yml`  | Prepare fresh inventories and scan dependencies/source                                       | Read-only; no publishing tokens                                   |
 | `providers.yml` | Plan, preflight, publish, reconcile, or verify existing release files                        | Only selected provider and receipt operations                     |
 
-The existing `check.yml` checks this repository. Keep it separate and do not add success-returning placeholder mod entries. Security can remain an internal shared job/workflow. Callers retain their triggers, product checks, and release authority.
+The existing `check.yml` checks this repository. Keep it separate and do not add success-returning placeholder mod entries. Scheduled/manual security has its own entry; build and release scans use the same scanner and classifier. Callers retain their triggers, product checks, and release authority.
 
 ## Configuration and execution identity
 
@@ -66,13 +67,13 @@ Keep published-event and manual recovery routes, plus explicit selected dispatch
 
 ## Delivery stages
 
-| Stage                  | Deliverable and exit                                                                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contracts              | Executable config/result schemas, task/target adapters, pin validation, and single/four-target fixtures                                       |
-| Extraction             | Shared selection/staging/notes/security/results, GitHub draft recovery, and provider transport/state; historical plans and receipt keys agree |
-| Workflow qualification | Three real entries, least-privilege jobs, failed-result retention, exact tooling, and hosted fixture checks; no provider-upload smoke test    |
-| re:form pilot          | Separately selected rollout, complete hosted checks, manifest parity, and read-only replay of an existing release with original provider IDs  |
-| Release readiness      | Retrievable unexpired evidence, documented notes/draft/recovery policy, and stage-only packaging matching checked inputs                      |
-| Consumer rollouts      | Owner-selected Compat, Styled, Cooking, and Moxy migrations; preserve target shapes/product gates; providers disabled outside re:form         |
+| Stage                  | Deliverable and exit                                                                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contracts              | Executable config/result schemas, task/target adapters, pin validation, and single/four-target fixtures                                                  |
+| Extraction             | Shared selection/staging/notes/security/results, GitHub draft recovery, and provider transport/state; historical plans and receipt keys agree            |
+| Workflow qualification | Four real entries, least-privilege jobs, failed-result retention, exact tooling, and hosted fixture checks; no provider-upload smoke test                |
+| re:form pilot          | Separately selected rollout, complete hosted checks, manifest parity, and read-only replay of an existing release with original provider IDs             |
+| Release readiness      | Retrievable unexpired evidence, documented notes/draft/recovery policy, and stage-only packaging matching checked inputs                                 |
+| Consumer rollouts      | Owner-selected Compat, Styled, Cooking, and Moxy migrations; preserve target shapes/product gates; provider publication separately selected per platform |
 
 Tooling can be ready for re:form's next release before that release is published. The actual draft, publication, and provider delivery complete separately selected live acceptance. Do not invent a product version or require other mods to release first. Modpacks, datapacks, resource packs, attestations, and a hosted service are not prerequisites.

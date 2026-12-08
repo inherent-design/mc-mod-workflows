@@ -22,18 +22,30 @@ def run(root, github, tag, mode, directory, *, provider_name='all', target=None,
     cfg=config['providers']
     # Historical data is admitted only by an explicit immutable-tag allowlist.
     revision=github.api('commits/'+tag)['sha']
-    if tag in cfg['legacyTags']:
+    if tag in cfg.get('legacyTags', []):
         common=False
     else:
         tagged=validate('mod-workflows',loads(github.source(config_path,revision)))
-        provider.require(tagged['providers']['enabled'] and tagged['project']==config['project'],
-                         'Tagged source did not select the common provider contract')
+        provider.require(tagged['project']==config['project'], 'Tagged source identifies another mod')
+        if cfg['profile'] == 'reform-v2':
+            provider.require(tagged['providers']['enabled'], 'Tagged source did not select provider delivery')
         common=True
-    settings=provider.config(Path(root)/cfg['config'])
-    provider.require(loads(github.source(cfg['config'],revision))==settings,
-                     'Provider configuration differs from original release source')
+    if cfg['profile'] == 'reform-v2':
+        settings=provider.config(Path(root)/cfg['config'])
+        provider.require(loads(github.source(cfg['config'],revision))==settings,
+                         'Provider configuration differs from original release source')
+    else:
+        from .project import git
+        provider.require(not git(root,'status','--porcelain'), 'Publication settings need a clean reviewed source')
+        publication_source = git(root,'rev-parse','HEAD')
+        provider.require(loads(git(root,'show',publication_source+':'+config_path)) == config,
+                         'Publication settings differ from the selected configuration commit')
     directory=Path(directory).resolve();directory.mkdir(parents=True,exist_ok=False)
-    plan=provider.plan(github,settings,tag,directory,common_manifest=common)
+    if cfg['profile'] == 'mod-v1':
+        from .mod_providers import plan as mod_plan
+        plan=mod_plan(github,tagged,tag,directory,settings=cfg,publication_source=publication_source)
+    else:
+        plan=provider.plan(github,settings,tag,directory,common_manifest=common)
     write_json(directory/'plan.json',plan)
     if expected_plan is not None:
         provider.require(digest(plan)==expected_plan,'Plan changed since the read-only job; no provider effects')

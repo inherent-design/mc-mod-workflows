@@ -324,6 +324,18 @@
           },
           "maxItems": 32,
           "uniqueItems": true
+        },
+        "pushBranches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\r\\n]+$"
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
         }
       },
       "required": [
@@ -388,6 +400,77 @@
               "minLength": 1,
               "maxLength": 4096,
               "pattern": "^[^\\\\:\\x00]+$"
+            },
+            "policyFormat": {
+              "enum": [
+                "provided-packages-v1",
+                "exact-advisories-v1"
+              ]
+            },
+            "requiredPackages": {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "const": "maven-pins-v1"
+                },
+                "file": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^[^\\\\:\\x00]+$"
+                }
+              },
+              "required": [
+                "format",
+                "file"
+              ],
+              "additionalProperties": false
+            },
+            "maintenance": {
+              "type": "object",
+              "properties": {
+                "schedule": {
+                  "type": "string",
+                  "minLength": 9,
+                  "maxLength": 100,
+                  "pattern": "^[0-9A-Za-z*/?, -]+$"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "pattern": "^[a-z][a-z0-9-]*$"
+                      },
+                      "argv": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "maxItems": 64,
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "argv"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 16
+                }
+              },
+              "required": [
+                "steps"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -491,6 +574,124 @@
             "profile",
             "config",
             "legacyTags"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "profile": {
+              "const": "mod-v1"
+            },
+            "platforms": {
+              "type": "object",
+              "properties": {
+                "modrinth": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9]{8}$"
+                    }
+                  },
+                  "required": [
+                    "projectId"
+                  ],
+                  "additionalProperties": false
+                },
+                "curseforge": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "projectId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "minProperties": 1,
+              "additionalProperties": false
+            },
+            "environment": {
+              "enum": [
+                "client_only",
+                "server_only",
+                "client_and_server",
+                "client_or_server_prefers_both"
+              ]
+            },
+            "dependencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "targets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(\\*|[a-z][a-z0-9_-]*)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 16,
+                    "uniqueItems": true
+                  },
+                  "type": {
+                    "enum": [
+                      "required",
+                      "optional"
+                    ]
+                  },
+                  "modrinth": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9]{8}$"
+                  },
+                  "curseforge": {
+                    "type": "object",
+                    "properties": {
+                      "projectId": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "slug": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                      }
+                    },
+                    "required": [
+                      "projectId",
+                      "slug"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "targets",
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 64
+            },
+            "trigger": {
+              "enum": [
+                "manual",
+                "published"
+              ]
+            }
+          },
+          "required": [
+            "enabled",
+            "profile",
+            "platforms",
+            "environment",
+            "dependencies"
           ],
           "additionalProperties": false
         }

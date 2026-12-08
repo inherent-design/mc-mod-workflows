@@ -50,13 +50,41 @@ def load(root, config="mod-workflows.json"):
             raise Refused("Security inventory currently requires the qualified ubuntu-24.04 lane")
         beneath(root, value["security"]["policy"], file=True)
         beneath(root, value["security"]["scannerConfig"], file=True)
+        if "requiredPackages" in value["security"]:
+            from .security import required_maven_packages
+            required_maven_packages(read_json(beneath(root, value["security"]["requiredPackages"]["file"], file=True)))
+        maintenance = value['security'].get('maintenance')
+        if maintenance:
+            selected = maintenance['steps']
+            if (len({s['id'] for s in selected}) != len(selected)
+                    or any(s['id'] == 'artifact-validation' for s in selected)):
+                raise Refused('Maintenance security command IDs must be unique')
+            if 'schedule' in maintenance and len(maintenance['schedule'].split()) != 5:
+                raise Refused('Maintenance security schedule needs five cron fields')
         relative(value["security"]["inventoryRoot"])
         for rule in value["security"]["inventories"]:
             relative(rule)
     if value["providers"]["enabled"]:
-        if value["project"]["repository"] != "inherent-design/reform":
-            raise Refused("Provider rollout is currently qualified only for re:form")
-        beneath(root, value["providers"]["config"], file=True)
+        delivery = value['providers']
+        if delivery['profile'] == 'reform-v2':
+            if value["project"]["repository"] != "inherent-design/reform":
+                raise Refused('Historical re:form provider profile cannot describe another mod')
+            beneath(root, delivery['config'], file=True)
+        else:
+            platforms = set(delivery['platforms'])
+            identities = set()
+            for dep in delivery['dependencies']:
+                if set(dep) != {'targets', 'type'} | platforms:
+                    raise Refused('Every declared dependency needs identities for exactly the enabled providers')
+                if '*' in dep['targets'] and dep['targets'] != ['*']:
+                    raise Refused('An all-target dependency cannot also list individual targets')
+                for platform in platforms:
+                    project = dep[platform] if platform == 'modrinth' else dep[platform]['projectId']
+                    for target in dep['targets']:
+                        identity = (platform, project, target)
+                        if identity in identities:
+                            raise Refused('Duplicate provider dependency relationship')
+                        identities.add(identity)
     return value
 
 
@@ -134,3 +162,8 @@ def artifact_selection(config, selected_targets, selected_version):
     if len({r["input"] for r in result}) != len(result) or len({r["filename"] for r in result}) != len(result):
         raise Refused("Artifact roles/targets collide; declare actual distinct inputs")
     return result
+
+
+def providers_on_publication(config):
+    selected = config['providers']
+    return selected['enabled'] and (selected['profile'] == 'reform-v2' or selected.get('trigger', 'manual') == 'published')

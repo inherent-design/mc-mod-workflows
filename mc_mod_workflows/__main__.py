@@ -10,7 +10,7 @@ import uuid
 import sys
 
 from .io import Refused, beneath, digest, read_json, write_json
-from .project import git, load, targets, version
+from .project import git, load, targets, version, providers_on_publication
 from .checking import run_checks, inventory_names, tooling_identity
 from .providers.provider_http import Http, HttpFailure, UnknownWrite, Refused as ProviderRefused
 from .providers.provider_state import Github
@@ -56,7 +56,7 @@ def main(argv=None):
     sub.add_parser('validate')
     w=sub.add_parser('wrappers');w.add_argument('--check',action='store_true')
     sub.add_parser('ci-plan')
-    c=sub.add_parser('check');c.add_argument('--runner',required=True);c.add_argument('--profile',default='release',choices=['release','maintenance']);c.add_argument('--output')
+    c=sub.add_parser('check');c.add_argument('--runner',required=True);c.add_argument('--profile',default='release',choices=['release','maintenance','security']);c.add_argument('--output')
     s=sub.add_parser('security');s.add_argument('--report',required=True,type=Path);s.add_argument('--secrets',required=True,type=Path);s.add_argument('--output',required=True,type=Path)
     r=sub.add_parser('release');r.add_argument('tag');r.add_argument('--run-id',type=int);r.add_argument('--stage-only',action='store_true');r.add_argument('--reviewed-notes',type=Path);r.add_argument('--security-report',type=Path);r.add_argument('--output')
     d=sub.add_parser('deliver-release');d.add_argument('--directory',required=True);d.add_argument('--security-report',type=Path)
@@ -84,10 +84,14 @@ def main(argv=None):
             apply(root,config,args.config,True)
             result=run_checks(root,args.runner,config_path=args.config,profile=args.profile,output=args.output)
         elif args.command=='security':
-            from .security import review, secret_summary
+            from .security import review, secret_summary, required_maven_packages
             tooling_identity(config)
+            required = config['security'].get('requiredPackages')
+            pins = read_json(beneath(root, required['file'], file=True)) if required else None
             result=review(read_json(args.report,32*1024*1024),read_json(beneath(root,config['security']['policy'],file=True)),
-                          inventory_names(config,targets(root,config),version(root,config)))
+                          inventory_names(config,targets(root,config),version(root,config)),
+                          policy_format=config['security'].get('policyFormat','provided-packages-v1'),
+                          required_packages=required_maven_packages(pins) if required else ())
             secrets=read_json(args.secrets,32*1024*1024)
             safe=secret_summary(secrets)
             write_json(args.output.resolve().parent/'secrets-summary.json',safe)
@@ -128,7 +132,7 @@ def main(argv=None):
                 'reason':None,'details':'selection.json'}
             from .contracts import validate
             validate('release-result',result);write_json(work/'release-result.json',result)
-            if record and record['state']=='published' and config['providers']['enabled']:
+            if record and record['state']=='published' and providers_on_publication(config):
                 subprocess.run(['gh','workflow','run','providers.yml','--repo',api.repository,
                     '--ref',config['release']['branch'],'-f','tag='+args.tag,'-f','mode=publish'],check=True)
         elif args.command=='deliver-release':
@@ -148,7 +152,7 @@ def main(argv=None):
             validate('release-result',result)
             write_json(directory.parent/'delivery/receipt.json',record)
             write_json(directory.parent/'delivery/release-result.json',result)
-            if record['state']=='published' and config['providers']['enabled']:
+            if record['state']=='published' and providers_on_publication(config):
                 subprocess.run(['gh','workflow','run','providers.yml','--repo',api.repository,
                     '--ref',config['release']['branch'],'-f','tag='+manifest['tag'],'-f','mode=publish'],check=True)
         else:

@@ -12,7 +12,8 @@ from .io import Refused, read_json
 SCHEMAS = Path(__file__).resolve().parents[1] / "schemas"
 KEYWORDS = {"$schema", "$id", "title", "description", "type", "properties", "required",
             "additionalProperties", "items", "minItems", "maxItems", "uniqueItems", "enum",
-            "const", "pattern", "minLength", "maxLength", "minimum", "maximum", "oneOf"}
+            "const", "pattern", "minLength", "maxLength", "minimum", "maximum", "oneOf",
+            "minProperties", "maxProperties"}
 
 
 def matches_type(value, name):
@@ -44,6 +45,8 @@ def validate_value(value, schema, location="$"):
     if "enum" in schema and not any(type(value) is type(v) and value == v for v in schema["enum"]):
         raise Refused(location + " is not a supported value")
     if isinstance(value, dict):
+        if not schema.get('minProperties', 0) <= len(value) <= schema.get('maxProperties', 100000):
+            raise Refused(location + ' has an invalid property count')
         props = schema.get("properties", {})
         if set(schema.get("required", [])) - set(value):
             raise Refused(location + " is missing required fields")

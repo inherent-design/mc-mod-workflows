@@ -134,13 +134,17 @@ def run_checks(root, runner, *, config_path="mod-workflows.json", output=None,
     root = Path(root).resolve()
     env = dict(os.environ if env is None else env)
     config = load(root, config_path)
-    if runner not in config["checks"]["runners"] or profile not in {"release", "maintenance"}:
+    if runner not in config["checks"]["runners"] or profile not in {"release", "maintenance", "security"}:
         raise Refused("Select a configured runner and supported check profile")
+    inventory_only = profile == 'security'
+    if inventory_only and (runner != 'ubuntu-24.04' or not config['security']['enabled']
+                           or 'maintenance' not in config['security']):
+        raise Refused('Security preparation requires configured Linux inventory commands')
     tool = tooling_identity(config)
     source = source_identity(root, config, env)
     selected_version = version(root, config)
     selected_targets = targets(root, config)
-    output = beneath(root, output or "build/mod-workflows/" + runner)
+    output = beneath(root, output or "build/mod-workflows/" + ('security' if inventory_only else runner))
     output.mkdir(parents=True, exist_ok=False)
     result = {"schemaVersion": 1, "kind": "check", "status": "succeeded", "source": source,
               "tooling": tool, "configurationDigest": digest(config), "runner": runner,
@@ -149,7 +153,11 @@ def run_checks(root, runner, *, config_path="mod-workflows.json", output=None,
               "environment":observed_environment(config,env),
               "omissions": ["Build/package checks do not establish native, GPU, gameplay, or audible qualification."]}
     failed = False
-    for step in config["checks"]["steps"]:
+    steps = ([{**s, 'runners': [runner]} for s in config['security']['maintenance']['steps']]
+             if inventory_only else config['checks']['steps'])
+    if inventory_only:
+        result['omissions'].append('Inventory preparation only; no build/package qualification or release eligibility.')
+    for step in steps:
         row = {"id": step["id"], "argv": step["argv"], "status": "skipped", "exitCode": None, "seconds": None}
         result["checks"].append(row)
         if runner not in step["runners"] or failed:
@@ -165,7 +173,7 @@ def run_checks(root, runner, *, config_path="mod-workflows.json", output=None,
         failed |= code != 0
     try:
         if not failed:
-            for artifact in artifact_selection(config, selected_targets, selected_version):
+            for artifact in ([] if inventory_only else artifact_selection(config, selected_targets, selected_version)):
                 path = beneath(root, artifact["input"], file=True)
                 target = next(t for t in selected_targets if t["key"] == artifact["target"])
                 inspect_artifact(path, artifact["role"], target, config, selected_version)

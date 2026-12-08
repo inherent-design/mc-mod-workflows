@@ -32,3 +32,82 @@ class SecretReports(unittest.TestCase):
         self.assertEqual(safe['secretFindings'],1)
         self.assertEqual(safe['findings'][0]['target'],'fixture.txt')
         self.assertNotIn('SECRET_SENTINEL',json.dumps(safe))
+
+from datetime import date
+from mc_mod_workflows.security import review
+
+
+class ExactAdvisoryPolicy(unittest.TestCase):
+    def setUp(self):
+        self.finding = {'VulnerabilityID': 'CVE-EXAMPLE', 'PkgName': 'host:library',
+                        'InstalledVersion': '1.0', 'Severity': 'HIGH'}
+        self.report = {'SchemaVersion': 2, 'Results': [{'Target': 'runtime.lock',
+            'Packages': [{'Name': 'mods:provider', 'Version': 'selected'}],
+            'Vulnerabilities': [self.finding]}]}
+        self.policy = {'schemaVersion': 1, 'providedRuntime': [{'id': 'CVE-EXAMPLE',
+            'package': 'host:library', 'version': '1.0', 'owner': 'Host runtime',
+            'expires': '2027-01-01'}]}
+
+    def review(self, **options):
+        return review(self.report, self.policy, ['runtime.lock'],
+                      policy_format='exact-advisories-v1', today=date(2026, 12, 8), **options)
+
+    def test_exact_review_keeps_owner_expiry_and_unresolved_finding(self):
+        result = self.review()
+        self.assertEqual(result['status'], 'PASS')
+        row = result['findings'][0]
+        self.assertEqual(row['disposition'], 'provided-advisory')
+        self.assertEqual(row['owner'], 'Host runtime')
+        self.assertEqual(row['expires'], '2027-01-01')
+        self.assertEqual(result['reviewedOn'], '2026-12-08')
+
+    def test_changed_identity_and_all_unreviewed_severities_block(self):
+        for change in [{'VulnerabilityID': 'NEW'}, {'InstalledVersion': '2'},
+                       {'PkgName': 'other:library'}]:
+            for severity in ['UNKNOWN', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL']:
+                with self.subTest(change=change, severity=severity):
+                    self.report['Results'][0]['Vulnerabilities'] = [{**self.finding, **change, 'Severity': severity}]
+                    self.assertEqual(self.review()['blockingFindings'], 1)
+
+    def test_expiry_is_inclusive_and_expired_review_blocks(self):
+        self.policy['providedRuntime'][0]['expires'] = '2026-12-08'
+        self.assertEqual(self.review()['status'], 'PASS')
+        self.policy['providedRuntime'][0]['expires'] = '2026-12-07'
+        self.assertEqual(self.review()['findings'][0]['disposition'], 'blocking')
+
+    def test_empty_exact_policy_does_not_fall_back_to_high_only(self):
+        self.policy['providedRuntime'] = []
+        self.report['Results'][0]['Vulnerabilities'][0]['Severity'] = 'LOW'
+        self.assertEqual(self.review()['status'], 'FAIL')
+
+    def test_duplicate_malformed_or_package_wide_reviews_refuse(self):
+        original = copy.deepcopy(self.policy)
+        for entry in [{**original['providedRuntime'][0], 'owner': ''},
+                      {**original['providedRuntime'][0], 'expires': '20261208'},
+                      {**original['providedRuntime'][0], 'version': '*'},
+                      {'package': 'host:library', 'versions': ['1.0'], 'reason': 'broad'},
+                      {**original['providedRuntime'][0], 'unexpected': True}]:
+            self.policy = {**original, 'providedRuntime': [entry]}
+            with self.subTest(entry=entry), self.assertRaises(ValueError): self.review()
+        self.policy = copy.deepcopy(original)
+        self.policy['providedRuntime'] *= 2
+        with self.assertRaises(ValueError): self.review()
+        with self.assertRaises(ValueError):
+            review(self.report, original, ['runtime.lock'], policy_format='unknown')
+
+    def test_required_packages_check_real_packages_even_without_findings(self):
+        required = {('mods:provider', 'selected')}
+        self.report['Results'][0]['Vulnerabilities'] = []
+        self.assertEqual(self.review(required_packages=required)['status'], 'PASS')
+        for packages in [[], [{'Name': 'mods:provider', 'Version': 'changed'}], None,
+                         [{'Name': 'mods:provider'}]]:
+            self.report['Results'][0]['Packages'] = packages
+            with self.subTest(packages=packages), self.assertRaises(ValueError):
+                self.review(required_packages=required)
+
+    def test_existing_package_policy_keeps_its_original_threshold(self):
+        policy = {'schemaVersion': 1, 'providedRuntime': [
+            {'package': 'host:library', 'versions': ['1.0'], 'reason': 'Reviewed host'}]}
+        self.assertEqual(review(self.report, policy, ['runtime.lock'])['providedAdvisories'], 1)
+        self.report['Results'][0]['Vulnerabilities'][0].update(VulnerabilityID='NEW', PkgName='other:library', Severity='LOW')
+        self.assertEqual(review(self.report, policy, ['runtime.lock'])['status'], 'PASS')

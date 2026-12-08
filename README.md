@@ -6,7 +6,7 @@ Shared build and release procedures for Minecraft mods, with consistent artifact
 
 Reusable mod checks, GitHub release preparation, and optional provider delivery share locally callable Python tooling and versioned configuration/results. Use an inspected commit from the [published tooling](https://github.com/inherent-design/mc-mod-workflows/releases) as the configuration pin. See [verification](docs/verification.md) for source-bound qualification and adoption coverage.
 
-The design starts from re:form's exercised release procedure. Provider delivery is initially scoped to re:form. Modpacks remain with empack; datapacks and resource packs are deferred.
+The design starts from re:form's exercised release procedure. Provider publishing is a separate, optional workflow: enable neither platform, Modrinth, CurseForge, or both. Modpacks remain with empack; datapacks and resource packs are deferred.
 
 ## Develop
 
@@ -26,6 +26,7 @@ These checks inspect this repository. They do not build a mod, launch Minecraft,
 - [Implementation and release readiness](docs/implementation.md): implementation boundaries and acceptance before adoption.
 - [Configuration and commands](docs/reference.md): schemas, local commands, records, and recovery.
 - [Adoption](docs/adoption.md): staged extraction and consumer review.
+- [Maintenance](docs/maintenance.md): Renovate, Trivy, schedules, and explicit upgrades.
 - [Verification](docs/verification.md): executed checks and remaining qualification.
 - [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).
 

@@ -6,6 +6,12 @@ The released [tooling 0.1.2](https://github.com/inherent-design/mc-mod-workflows
 
 The suite covers configuration and target shapes, actual child-process failures and retained diagnostics, ZIP/POM packaging, exact check selection, digest/run-attempt changes, full-pin wrappers, local follow-ups, secret-report boundaries, and simulated GitHub/provider recovery. Remote write faults are simulated; these tests do not upload provider files.
 
+## Consumer contract upgrade
+
+The development suite passes 116 tests, including exact advisory identity/expiry, required-package completeness, inventory-only execution/failure retention, branch/schedule rendering, and all provider selections. Replaying Cooking's retained 90-package report against its unchanged policy yields the same twelve reviewed advisory identities and zero blockers. The original re:form package-policy result also remains exact. Generic provider planning uses real staged archives with simulated remote metadata; no upload, live permission, moderation, or visibility acceptance is claimed.
+
+The new Renovate preset validates against the published Renovate schema, and its JavaScript regular expressions compile. App installation and actual bot execution are unverified. Hosted maintenance and consumer uptake remain separate qualification boundaries from these local checks.
+
 ## Hosted workflow and promotion checks
 
 Actual reusable calls passed a [single-target three-OS fixture](https://github.com/inherent-design/mc-mod-workflows/actions/runs/47969164695) and a [four-target/security fixture](https://github.com/inherent-design/mc-mod-workflows/actions/runs/47974734409). Stage-only promotion of the latter selected four immutable artifact IDs, verified archive digests and check records, compared twelve distributions byte for byte, and emitted the source archive, notes, release manifest, and checksums. These are synthetic packaging fixtures, not runnable mods or native qualification. No fixture product release or provider version was created.

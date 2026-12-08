@@ -53,7 +53,7 @@ Provide small reusable check, release-preparation, and provider-delivery workflo
 
 Pin the shared tooling and third-party Actions to inspected full commits. Keep caller source and tooling revisions distinct. Existing tool versions remain in their owning config; do not replace exact build/test identities with an assertion about every admitted version. Disabled capabilities need no credentials or unrelated target fields.
 
-Only re:form enables provider delivery in the initial rollout. Other mods adopt checks and GitHub releases. Modpacks remain with empack; datapacks, resource packs, and a hosted publishing service are deferred.
+Each mod selects GitHub release preparation separately from provider delivery. Enable neither provider, Modrinth only, CurseForge only, or both, requiring identities and credentials only for enabled services. Other consumer rollouts remain owner-selected. Modpacks remain with empack; datapacks, resource packs, and a hosted publishing service are deferred.
 
 ## Trust and recovery
 

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Reviewed Minecraft mod dependency updates; keep target families and integration identities in the caller.",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "configMigration": true,
+  "schedule": [
+    "before 9am on monday"
+  ],
+  "timezone": "America/Los_Angeles",
+  "automerge": false,
+  "prConcurrentLimit": 3,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/.github/(workflows/.*\\.yml|actions/.*/action\\.yml)$/",
+        "/^actions/.*/action\\.yml$/"
+      ],
+      "matchStrings": [
+        "version: (?<currentValue>v[0-9.]+) # renovate: depName=(?<depName>[^\\s]+)"
+      ],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Keep configured Java runtime majors as deliberate target changes",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDatasources": [
+        "java-version"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Upgrade the shared tooling pin and generated wrappers together using the documented command",
+      "matchPackageNames": [
+        "/^inherent-design\\/mc-mod-workflows(?:\\/|$)/"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Review JUnit and its platform together",
+      "matchPackageNames": [
+        "/^org\\.junit[.:]/"
+      ],
+      "groupName": "JUnit"
+    }
+  ]
+}
