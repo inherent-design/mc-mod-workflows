@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import time
 import re
+import uuid
 import sys
 
 from .io import Refused, beneath, digest, read_json, write_json
@@ -42,6 +43,12 @@ def validate_release_security(root,config,manifest,report):
         raise Refused('Fresh review must belong to this release attempt; use the release workflow')
 
 
+def attempt_name():
+    if os.environ.get('GITHUB_RUN_ID'):
+        return 'attempt-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+    return 'attempt-local-'+uuid.uuid4().hex
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=Path,default=Path.cwd());p.add_argument('--config',default='mod-workflows.json')
@@ -51,9 +58,9 @@ def main(argv=None):
     sub.add_parser('ci-plan')
     c=sub.add_parser('check');c.add_argument('--runner',required=True);c.add_argument('--profile',default='release',choices=['release','maintenance']);c.add_argument('--output')
     s=sub.add_parser('security');s.add_argument('--report',required=True,type=Path);s.add_argument('--secrets',required=True,type=Path);s.add_argument('--output',required=True,type=Path)
-    r=sub.add_parser('release');r.add_argument('tag');r.add_argument('--run-id',type=int);r.add_argument('--stage-only',action='store_true');r.add_argument('--reviewed-notes',type=Path);r.add_argument('--security-report',type=Path)
+    r=sub.add_parser('release');r.add_argument('tag');r.add_argument('--run-id',type=int);r.add_argument('--stage-only',action='store_true');r.add_argument('--reviewed-notes',type=Path);r.add_argument('--security-report',type=Path);r.add_argument('--output')
     d=sub.add_parser('deliver-release');d.add_argument('--directory',required=True);d.add_argument('--security-report',type=Path)
-    pr=sub.add_parser('providers');pr.add_argument('tag');pr.add_argument('--mode',choices=['plan','preflight','publish','reconcile','verify'],default='plan');pr.add_argument('--provider',choices=['all','modrinth','curseforge'],default='all');pr.add_argument('--target');pr.add_argument('--expected-plan')
+    pr=sub.add_parser('providers');pr.add_argument('tag');pr.add_argument('--mode',choices=['plan','preflight','publish','reconcile','verify'],default='plan');pr.add_argument('--provider',choices=['all','modrinth','curseforge'],default='all');pr.add_argument('--target');pr.add_argument('--expected-plan');pr.add_argument('--output')
     args=p.parse_args(argv);root=args.root.resolve()
     try:
         config=load(root,args.config)
@@ -99,7 +106,8 @@ def main(argv=None):
             api=github(config);selection=select_checks(api,config,git(root,'rev-parse','HEAD'),args.run_id)
             work=beneath(root,'build/mod-workflows/release/'+args.tag)
             # Each attempt gets new scratch; durable remote receipts are never reset.
-            work=work/('attempt-'+os.environ.get('GITHUB_RUN_ID','local')+'-'+os.environ.get('GITHUB_RUN_ATTEMPT','1'))
+            work=beneath(root,args.output) if args.output else work/attempt_name()
+            print('Retaining release attempt: '+str(work.relative_to(root)),file=sys.stderr)
             work.mkdir(parents=True,exist_ok=False);write_json(work/'selection.json',selection)
             download_checks(api,selection,work/'checks')
             bundles={runner:work/'checks'/('check-'+runner) for runner in config['checks']['runners']}
@@ -145,7 +153,8 @@ def main(argv=None):
                     '--ref',config['release']['branch'],'-f','tag='+manifest['tag'],'-f','mode=publish'],check=True)
         else:
             from .provider_commands import run
-            directory=beneath(root,'build/provider-promotion/'+args.tag+'/attempt-'+os.environ.get('GITHUB_RUN_ID','local')+'-'+os.environ.get('GITHUB_RUN_ATTEMPT','1'))
+            directory=beneath(root,args.output or 'build/provider-promotion/'+args.tag+'/'+attempt_name())
+            print('Retaining provider attempt: '+str(directory.relative_to(root)),file=sys.stderr)
             result=run(root,github(config),args.tag,args.mode,directory,provider_name=args.provider,target=args.target,config_path=args.config,expected_plan=args.expected_plan)
         print(json.dumps(result,sort_keys=True))
         return 1 if result.get('status') in {'failed','FAIL','ERROR','unknown'} else (2 if args.command=='providers' and args.mode=='verify' and result.get('status')=='pending' else 0)
