@@ -48,7 +48,15 @@ def load(root, config="mod-workflows.json"):
     if value["security"]["enabled"]:
         if "ubuntu-24.04" not in runners:
             raise Refused("Security inventory currently requires the qualified ubuntu-24.04 lane")
-        beneath(root, value["security"]["policy"], file=True)
+        from .security import exact_advisories, provided_packages
+        policy = read_json(beneath(root, value["security"]["policy"], file=True))
+        try:
+            if value['security'].get('policyFormat', 'provided-packages-v1') == 'exact-advisories-v1':
+                exact_advisories(policy)
+            else:
+                provided_packages(policy)
+        except ValueError as error:
+            raise Refused('Invalid security policy: ' + str(error)) from None
         beneath(root, value["security"]["scannerConfig"], file=True)
         if "requiredPackages" in value["security"]:
             from .security import required_maven_packages

@@ -18,7 +18,7 @@ def load_json(path, maximum):
 
 
 def provided_packages(policy):
-    if not isinstance(policy, dict) or policy.get("schemaVersion") != 1:
+    if not isinstance(policy, dict) or type(policy.get("schemaVersion")) is not int or policy["schemaVersion"] != 1:
         raise ValueError("Unsupported security policy")
     entries = policy.get("providedRuntime")
     if not isinstance(entries, list):

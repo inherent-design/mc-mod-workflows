@@ -8,7 +8,7 @@ The suite covers configuration and target shapes, actual child-process failures 
 
 ## Consumer contract upgrade
 
-The development suite passes 117 tests, including exact advisory identity/expiry, required-package completeness, inventory-only execution/failure retention, branch/schedule rendering, and all provider selections. Replaying Cooking's retained 90-package report against its unchanged policy yields the same twelve reviewed advisory identities and zero blockers. The original re:form package-policy result also remains exact. Generic provider planning uses real staged archives with simulated remote metadata; no upload, live permission, moderation, or visibility acceptance is claimed.
+The development suite passes 118 tests, including exact advisory identity/expiry, required-package completeness, inventory-only execution/failure retention, branch/schedule rendering, and all provider selections. Replaying Cooking's retained 90-package report against its unchanged policy yields the same twelve reviewed advisory identities and zero blockers. The original re:form package-policy result also remains exact. Generic provider planning uses real staged archives with simulated remote metadata; no upload, live permission, moderation, or visibility acceptance is claimed.
 
 The new Renovate preset validates against the published Renovate schema, and its JavaScript regular expressions compile. App installation and actual bot execution are unverified. Hosted maintenance and consumer uptake remain separate qualification boundaries from these local checks.
 

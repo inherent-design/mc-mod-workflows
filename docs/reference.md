@@ -51,7 +51,7 @@ Historical re:form tags are admitted only by the caller's explicit `legacyTags` 
 
 ## Security policy and maintenance
 
-Set `security.policyFormat` explicitly when adopting a policy. Exact-advisory policy files retain `schemaVersion: 1` and `providedRuntime` rows with `id`, `package`, `version`, `owner`, and `expires`; `reference` and `reason` are optional nonempty text. Duplicate or malformed rows refuse. Empty exact policies block every reported finding; they do not fall back to the high/critical threshold. Existing package-mode rows use `package`, `versions`, and `reason` instead. Do not convert exact reviews into package-wide exceptions.
+Set `security.policyFormat` explicitly when adopting a policy. Exact-advisory policy files retain `schemaVersion: 1` and `providedRuntime` rows with `id`, `package`, `version`, `owner`, and `expires`; `reference` and `reason` are optional nonempty text. Duplicate or malformed rows refuse during configuration validation, before inventory commands execute. Empty exact policies block every reported finding; they do not fall back to the high/critical threshold. Existing package-mode rows use `package`, `versions`, and `reason` instead. Do not convert exact reviews into package-wide exceptions.
 
 Optional `security.requiredPackages` reads an existing integration owner rather than copying pins. Its shape is `{"format":"maven-pins-v1","file":"gradle/integrations.json"}`. That file is an object of pin rows with `project`, `versionId`, and optional `group` (default `maven.modrinth`). Every resolved package/version pair must appear in the report's `Packages`, including integrations with no reported vulnerabilities. Empty, malformed, wrong-target, or incomplete inventories refuse.
 

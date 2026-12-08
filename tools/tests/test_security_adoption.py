@@ -65,3 +65,10 @@ class SecurityAdoption(ProjectFixture):
             with self.subTest(value=value),self.assertRaises(ValueError):required_maven_packages(value)
         self.assertEqual(required_maven_packages({'mod':{'project':'provider','versionId':'selected'}}),
                          {('maven.modrinth:provider','selected')})
+
+    def test_wrong_policy_shape_refuses_before_any_inventory_command(self):
+        (self.root/'policy.json').write_text(json.dumps({'schemaVersion':1,'providedRuntime':[
+            {'package':'host:library','versions':['1'],'reason':'package scope'}]}))
+        self.commit()
+        with self.assertRaisesRegex(Refused,'Invalid security policy'): self.check(profile='security')
+        self.assertFalse((self.root/'build/security').exists())
