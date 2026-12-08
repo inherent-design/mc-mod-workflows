@@ -114,6 +114,11 @@ class Staging(ProjectFixture):
         notes=release.generate_notes(self.root,'cliff.toml','v1.2.3').decode()
         self.assertIn('1.2.3',notes);self.assertIn('Retain exact source',notes);self.assertNotIn('1.2.2',notes)
 
+    def test_nonzip_actions_bytes_refuse_with_matching_transport_digest(self):
+        p=self.root/'artifact.zip';p.write_bytes(b'not an archive')
+        with self.assertRaisesRegex(Refused,'archive'):
+            release.extract_checked_zip(p,self.root/'extract-invalid',hashlib.sha256(p.read_bytes()).hexdigest())
+
     def test_actions_zip_digest_traversal_and_symlink_refuse(self):
         for name,symlink in [('../outside',False),('link',True)]:
             p=self.root/'artifact.zip'

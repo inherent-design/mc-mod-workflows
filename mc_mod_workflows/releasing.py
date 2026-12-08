@@ -64,24 +64,27 @@ def select_checks(api, config, sha, run_id=None):
 def extract_checked_zip(archive, destination, expected_sha256):
     require(hashes(archive)['sha256'] == expected_sha256, 'Downloaded Actions artifact digest differs')
     destination.mkdir(parents=True, exist_ok=False)
-    with zipfile.ZipFile(archive) as z:
-        entries = z.infolist()
-        require(len(entries) <= 12000 and sum(e.file_size for e in entries) <= 600*1024*1024,
-                'Artifact archive exceeds bounded membership/expanded size')
-        names = set()
-        for e in entries:
-            name = e.filename.rstrip('/')
-            path = beneath(destination, name)
-            require(name not in names and ((e.external_attr >> 16) & 0o170000) != 0o120000,
-                    'Duplicate or symbolic-link archive member')
-            names.add(name)
-            if e.is_dir():
-                path.mkdir(parents=True, exist_ok=True)
-            else:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open('xb') as out:
-                    with z.open(e) as stream:
-                        while chunk := stream.read(1024*1024):out.write(chunk)
+    try:
+        with zipfile.ZipFile(archive) as z:
+            entries = z.infolist()
+            require(len(entries) <= 12000 and sum(e.file_size for e in entries) <= 600*1024*1024,
+                    'Artifact archive exceeds bounded membership/expanded size')
+            names = set()
+            for e in entries:
+                name = e.filename.rstrip('/')
+                path = beneath(destination, name)
+                require(name not in names and ((e.external_attr >> 16) & 0o170000) != 0o120000,
+                        'Duplicate or symbolic-link archive member')
+                names.add(name)
+                if e.is_dir():
+                    path.mkdir(parents=True, exist_ok=True)
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    with path.open('xb') as out:
+                        with z.open(e) as stream:
+                            while chunk := stream.read(1024*1024):out.write(chunk)
+    except (zipfile.BadZipFile, OSError) as error:
+        raise Refused('Actions archive could not be validated/extracted; preserve partial scratch before retry') from error
 
 
 def validate_bundle(root, config, selection, runner, directory):
