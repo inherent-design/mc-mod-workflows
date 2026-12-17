@@ -2,6 +2,12 @@
 
 ## Current coverage
 
+### Windows bootstrap correction
+
+The first re:form [0.2.2 adoption check](https://github.com/inherent-design/reform/actions/runs/50014276001) stops on Windows before project commands: the pinned mise-action 3 installer cannot find `unzip` after downloading the Windows ZIP. Its local four-target build passes, and the separate [manual maintenance scan](https://github.com/inherent-design/reform/actions/runs/50014274410) succeeds. These outcomes distinguish a Windows bootstrap failure from the earlier scheduled-result failure.
+
+The revised workflows select mise-action 5.6.2 at its immutable source and mise 2026.12.10. The selected upstream installer uses PowerShell `Expand-Archive` with literal environment-supplied paths. The tooling's own three-host gate disables mise caching so a restored executable cannot conceal a cold-install failure. Actual cold hosted setup and affected caller qualification remain publication gates; source inspection alone does not close the Windows failure.
+
 ### Scheduled-security correction
 
 [Published tooling 0.2.2](https://github.com/inherent-design/mc-mod-workflows/releases/tag/v0.2.2), source `f8eca301bc9322ec215427814b781bbd9cbadfef`, fixes the result contract behind re:form's [scheduled failure](https://github.com/inherent-design/reform/actions/runs/49874699976). All five inventory tasks succeeded in that run, then validation rejected `source.event=schedule` before scanning. This establishes a result-contract failure, not a dependency finding or failed Gradle inventory.

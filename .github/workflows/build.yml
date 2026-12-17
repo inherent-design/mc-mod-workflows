@@ -96,9 +96,10 @@ jobs:
         with:
           cache-provider: enhanced
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: fromJSON(needs.plan.outputs.mise) != ''
         with:
+          version: 2026.12.10
           working_directory: caller
           install_args: ${{ fromJSON(needs.plan.outputs.mise) }}
       - name: Check caller and retain actual results

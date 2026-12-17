@@ -44,8 +44,10 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.13'
-      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
+          version: 2026.12.10
+          cache: false
           working_directory: tooling
           install_args: aqua:orhun/git-cliff
       - name: Resolve configured release capabilities

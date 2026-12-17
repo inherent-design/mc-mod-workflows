@@ -50,4 +50,6 @@ Use a real, separately selected release for live acceptance. Do not create a pro
 
 Review the source and migration notes between the selected commits. Update the one `tooling.sha`, render wrappers from that exact checkout, and run `wrappers --check` plus affected caller checks. Commit the pin and wrappers together. Renovate deliberately does not upgrade those references independently; a valid preset and a newer tag do not constitute adoption.
 
+Hosted tool setup uses Node 24 for mise-action and pins mise 2026.12.10. Windows extraction uses the system PowerShell archive module, without a caller-installed `unzip`. The action makes its token available during installation, not to caller environment declarations, and refuses failed environment exports. Review these requirements for self-hosted runners and environment-dependent tool setup; do not add a caller bootstrap fork to retain an obsolete action.
+
 When disabling a capability, review and remove its named shared-generated wrapper. Rendering refuses a stale managed file before changing other wrappers; it never deletes caller-authored workflows automatically. Keep old receipts and original release data usable across upgrades.

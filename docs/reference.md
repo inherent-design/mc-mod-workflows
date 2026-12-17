@@ -4,6 +4,8 @@
 
 ## Run commands
 
+Hosted workflows select the pinned mise bootstrap action and runtime before caller commands. Windows uses PowerShell archive extraction. Release preparation disables the mise cache; build cache reuse does not replace source or artifact verification. These workflow setup requirements are separate from the Python CLI's runtime.
+
 Use Python 3.13 or newer and the exact tooling commit declared by the caller. Run from that tooling checkout, put it on `PYTHONPATH`, and invoke `python3 -m mc_mod_workflows --root <mod-checkout> <command>`. Global `--root` and `--config` options precede the command; each command's `--help` describes its own inputs and effects. The implementation uses the Python standard library.
 
 | Command                                                                                 | Effect                                                                                                                                                                  |
