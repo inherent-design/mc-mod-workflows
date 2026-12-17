@@ -1,6 +1,6 @@
 # Workflow standard
 
-This is the shared mod workflow contract. Versioned configuration/results and reusable entries are implemented; [verification](verification.md) identifies their tested scope.
+Release the files that passed the selected source checks, then retain the actual delivery outcome. This standard defines the shared procedure and its trust boundaries; [verification](verification.md) records which local, hosted, and live paths have been exercised.
 
 [Implementation](implementation.md) maps the shared entry points and code owners. [Adoption](adoption.md) applies this procedure to a mod; [the reference](reference.md) defines commands and records.
 
@@ -8,13 +8,15 @@ This is the shared mod workflow contract. Versioned configuration/results and re
 
 1. Check the source using the project's required tests, OS/toolchain matrix, docs checks, security inventories, and packaging checks.
 2. Retain distributable files and a structured check result identifying the source, commands, actual targets, checks, artifacts, and limitations.
-3. Select successful main checks for the exact release commit. Reject missing, expired, ambiguous, or changed artifacts.
+3. Select successful push checks on the declared release branch for the exact commit and workflow. Reject missing, expired, ambiguous, or changed artifacts.
 4. Prepare an inspected GitHub draft from those files. Compare required cross-platform outputs, validate packaging/remapping, generate manifests, checksums, source archive, and git-cliff notes.
 5. Publish the inspected draft under the project's release authority, without rebuilding its files.
 6. Deliver to providers only when enabled, retaining original intents, IDs, partial effects, and verification results.
 7. Hand off exact artifacts, compatibility, checks, and limits to the selected receiving owner. Installation is a separate operation.
 
 Native, GPU, or other product-specific qualification stays with the mod. A shared green build cannot certify those behaviors. Build/release timing should be measured; no extra build is needed merely because a tag or provider upload is selected.
+
+Scheduled and manually dispatched security maintenance prepare fresh inventories without packaging the mod. Their check results retain the real source event and `security` profile. Neither an accepted event nor a successful scan qualifies publication: release selection still requires the exact origin-branch push, and bundle validation requires the `release` profile and complete checked artifacts.
 
 ## Artifact names
 
@@ -49,7 +51,7 @@ Common records are `check-result.json`, `release-manifest.json`, `release-result
 
 ## Shared entry points
 
-Provide small reusable check, release-preparation, and provider-delivery workflows, backed by the same locally callable tooling. A mod supplies short wrappers and configuration rather than copied workflow implementations. Prefer stable task entry points over knowledge of another repository's Gradle layout.
+Use the reusable check, security-maintenance, release-preparation, and provider-delivery entries backed by the same local commands. A mod declares its task entry points and generates thin wrappers instead of copying orchestration. The shared procedure resolves declared target data; it does not discover another repository's Gradle layout by convention.
 
 Pin the shared tooling and third-party Actions to inspected full commits. Keep caller source and tooling revisions distinct. Existing tool versions remain in their owning config; do not replace exact build/test identities with an assertion about every admitted version. Disabled capabilities need no credentials or unrelated target fields.
 
@@ -61,7 +63,7 @@ Keep publishing credentials out of PR/build jobs and source. Validate source, ta
 
 Store publication state in the caller's repository. Serialize its writes without cancelling an entered upload; use compare-and-swap receipts. Lost acknowledgements require reconciliation, not a new upload. Retain successes when another target fails. This does not provide a cross-provider transaction.
 
-Keep old receipt identities and digests usable after extraction. A new planner or schema cannot make an old accepted upload disappear. The historical re:form pre-entry recovery exception remains source-specific; it is not a general reset command.
+Keep old receipt identities and digests usable through upgrades. A new planner or schema cannot make an accepted upload disappear. The historical re:form pre-entry recovery exception remains tied to its original source and evidence; it provides no general reset operation.
 
 Submit declared CurseForge Java IDs. CurseForge does not expose those tags through the selected read API, so its verification output excludes that comparison under the confirmed policy. Other metadata stays checked. Verify authenticated metadata and actual download hashes separately from moderation, anonymous access, and search visibility. Do not claim public availability from a private delivery.
 

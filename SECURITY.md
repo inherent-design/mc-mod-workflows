@@ -1,7 +1,9 @@
 # Security reporting
 
-Report vulnerabilities privately through [GitHub security advisories](https://github.com/inherent-design/mc-mod-workflows/security/advisories/new). If private reporting is unavailable, contact the organization maintainers privately. Do not post tokens, player data, or uncertain publication receipts in public issues.
+Report vulnerabilities through [GitHub's private advisory form](https://github.com/inherent-design/mc-mod-workflows/security/advisories/new). If private reporting is unavailable, contact the organization maintainers privately. Keep tokens, player data, and uncertain publication receipts out of public issues.
 
-Include the tooling and caller revisions, affected permission/input boundary, reproduction, and observed effects. Sanitize examples without changing the behavior under review.
+Include the exact tooling and caller revisions, affected input or permission boundary, reproduction, and observed effects. Distinguish confirmed writes from unknown outcomes. Sanitize the evidence while preserving the behavior needed to investigate it.
 
-Publishing jobs can create releases and provider files; repository self-checks and ordinary mod builds do not need provider credentials. Keep untrusted build inputs separate from credentialed effects, validate selected files and identities, and retain durable receipts. If a write may have entered, reconcile its state before retrying. [Trust and recovery](docs/design.md#trust-and-recovery) defines these boundaries; [verification](docs/verification.md) states what has been exercised.
+Release and provider jobs can write remotely; self-checks, ordinary mod builds, and inventory maintenance need no provider credentials. Keep untrusted build inputs separate from those effects, validate selected files and identities, and retain durable receipts. An uncertain write needs reconciliation before another attempt.
+
+[Trust and recovery](docs/design.md#trust-and-recovery) defines the supported boundaries. [Verification](docs/verification.md) records exercised behavior and remaining limits. A successful inventory command, scan, or model check establishes only its own result; none certifies the whole mod runtime or provider service.

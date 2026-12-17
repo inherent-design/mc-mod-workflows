@@ -1,6 +1,6 @@
 # Configure or upgrade a mod
 
-Use the shared workflows to replace copied check, release, and provider orchestration. Keep the mod's target definitions, build commands, runtime behavior, and product-specific qualification. Source adoption does not install files, publish a mod, or change a provider page.
+Adopt the shared commands and generated wrappers while retaining the mod's existing target definitions, build commands, security policy, and product-specific qualification. The result is one reviewed tooling pin and one procedure used locally and in Actions. Installation and product publication remain separate owner-selected operations.
 
 ## Identify the existing owners
 
@@ -19,7 +19,7 @@ Use one target owner consumed by both build and workflow. If target facts exist 
 
 ## Configure and generate wrappers
 
-Select an inspected full commit from a [published tooling release](https://github.com/inherent-design/mc-mod-workflows/releases). Check it out separately from the mod. Create `mod-workflows.json` using the [schema and reference](reference.md); start with providers disabled unless delivery is selected.
+Select a [published tooling release](https://github.com/inherent-design/mc-mod-workflows/releases), inspect its source, and check out its full commit separately from the mod. Bind that commit in `mod-workflows.json` using the [configuration reference](reference.md). Start with providers disabled unless their delivery is selected.
 
 Run these commands from the tooling checkout, replacing both paths:
 
@@ -30,22 +30,24 @@ python3 -m mc_mod_workflows --root "/path/to/mod" wrappers
 python3 -m mc_mod_workflows --root "/path/to/mod" wrappers --check
 ```
 
-Validation resolves configuration without running project commands. Rendering writes the mod's workflow wrappers; inspect their diff before committing. Running from the tooling checkout avoids importing a stale package from another current directory. Commands do not publish anything at this stage.
+Validation checks configuration and resolves targets without running the mod's commands. Rendering writes the selected wrappers; comparison verifies them without writing. Run from the tooling checkout to avoid importing a stale package from another current directory, and inspect the generated diff before committing.
 
 Bind Windows commands through the native Windows wrapper. Select Main pushes, PRs, and manual checks by default; use `checks.pushBranches` for a deliberate override. Keep the eligible release branch explicit. Configure the optional inventory-only security schedule through the shared entry, not a copied scanner workflow. When provider delivery is selected, compare the existing organization secret names with the [credential roles](reference.md#run-commands). Use explicit `providers.secretNames` bindings where needed, regenerate wrappers, and inspect the binding diff. Keep upload and catalog-read credentials separate.
 
 ## Qualify the change
 
-Run the configured local check and security commands, then compare selected payloads and metadata with the prior procedure. Exercise meaningful refusals, including wrong source/tag, missing inventory, conflicting artifact, and disabled capability. Keep exact advisory policies and scanner severity thresholds; do not broaden exemptions to make adoption pass.
+Run the configured local check and security commands. Compare canonical payloads and metadata with the prior procedure, then exercise relevant wrong-source/tag, missing-inventory, conflicting-artifact, and disabled-capability refusals. Keep exact advisory policies and scanner severity thresholds; a new tooling pin must not silently broaden exemptions.
+
+For scheduled security, qualify both its real scheduled event and the manual entry. Local inventory execution establishes the command and policy path; it does not establish that an Actions event, permissions, or hosted result envelope works. Both maintenance entries retain fresh inventories without JARs and remain ineligible for release promotion. [Maintenance](maintenance.md#scheduled-security) explains those boundaries.
 
 A local check lacks hosted run identity and cannot qualify release promotion. A cold hosted check also needs every declared dependency. For a private candidate, provision an explicitly reviewed input lane or retain that limitation; do not publish it, substitute a public version, or weaken its digests for a workflow test.
 
-Retire replaced orchestration and duplicate tests once the shared owner covers their contracts. Retain mod-specific native, formal, security, and domain tests. Update filenames in the selected consumer's metadata and download references together. Preserve published names, old assets, and the `provider-publications` receipt branch.
+Once shared contracts cover the replaced orchestration, remove the copied helpers and their duplicate tests. Keep mod-specific native, formal, security, and domain checks. Update staged filenames, metadata, and consumer download references together while preserving published names/assets and the `provider-publications` receipt branch.
 
 Use a real, separately selected release for live acceptance. Do not create a product version or provider upload merely to smoke-test workflows. [Verification](verification.md) records the current synthetic, pilot, and consumer coverage.
 
 ## Upgrade a pin
 
-Review the source and migration notes between the old and selected commits. Update the one `tooling.sha`, render wrappers from that exact checkout, and run `wrappers --check` plus affected caller checks. Commit the pin and generated wrappers together. Renovate deliberately does not update those references independently.
+Review the source and migration notes between the selected commits. Update the one `tooling.sha`, render wrappers from that exact checkout, and run `wrappers --check` plus affected caller checks. Commit the pin and wrappers together. Renovate deliberately does not upgrade those references independently; a valid preset and a newer tag do not constitute adoption.
 
 When disabling a capability, review and remove its named shared-generated wrapper. Rendering refuses a stale managed file before changing other wrappers; it never deletes caller-authored workflows automatically. Keep old receipts and original release data usable across upgrades.

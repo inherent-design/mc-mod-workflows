@@ -43,6 +43,7 @@
             "push",
             "pull_request",
             "workflow_dispatch",
+            "schedule",
             "local"
           ]
         },

@@ -1,10 +1,10 @@
 # Configuration and command reference
 
-`mod-workflows.json` selects one mod's identity, existing version/target owners, checks, artifacts, security policy, and release policy. [Its schema](../schemas/mod-workflows.schema.json) rejects unsupported versions, unknown fields, duplicate JSON keys, unsafe paths, and incomplete enabled capabilities. `schemaVersion: 1` is the first format. Unsupported formats require an explicit migration; the tool never resets old receipts to fit a new schema.
+`mod-workflows.json` binds one mod's identity, existing version and target owners, checks, artifacts, security policy, and delivery policy. [The schema](../schemas/mod-workflows.schema.json) defines format 1. Unsupported formats, unknown fields, duplicate JSON keys, unsafe paths, and incomplete enabled capabilities refuse. Format changes need an explicit migration; old publication receipts are never reset to fit a new format.
 
 ## Run commands
 
-Check out the tooling at the full commit in the caller's configuration. Put that checkout on `PYTHONPATH`, then run `python -m mc_mod_workflows --root <mod-checkout> <command>`. Use Python 3.13 or newer. No installation or third-party Python package is required.
+Use Python 3.13 or newer and the exact tooling commit declared by the caller. Run from that tooling checkout, put it on `PYTHONPATH`, and invoke `python3 -m mc_mod_workflows --root <mod-checkout> <command>`. Global `--root` and `--config` options precede the command; each command's `--help` describes its own inputs and effects. The implementation uses the Python standard library.
 
 | Command                                                                                 | Effect                                                                                                                                                                  |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,7 +44,9 @@ Optional security consumes the retained Linux inventories rather than rebuilding
 
 ## Records and integrity
 
-[Check results](../schemas/check-result.schema.json) retain the source/tooling commits, trust context, run attempt, configured commands, actual exit statuses, targets, hashes, observed Python/OS/available Java environments, diagnostics, and omissions. A missing Java observation is null, not an assumed compiler version. Local, dirty, maintenance, PR, incomplete, and failed results cannot qualify a release.
+[Check results](../schemas/check-result.schema.json) retain the source and tooling commits, trust context, run attempt, declared commands, actual exits, targets, hashes, observed environments, diagnostics, and omissions. Source events are `push`, `pull_request`, `workflow_dispatch`, `schedule`, or `local`; unsupported event contexts refuse before project commands execute. A missing Java observation stays null.
+
+Recording an event does not grant release eligibility. Selection requires a successful push to the configured release branch for the exact commit and workflow. Bundle validation additionally requires the `release` profile and complete declared commands/artifacts. Local, dirty, scheduled, manual, maintenance, PR, incomplete, and failed results cannot substitute for that evidence.
 
 [Release manifests](../schemas/release-manifest.schema.json) hash distribution payloads and the source archive. Both checksum files include that manifest; the manifest does not hash itself. Generated and selected notes have separate hashes. An explicitly supplied reviewed notes file is preserved alongside the generated notes. `git-cliff` runs without executable hooks, for the exact checked-out release tag and the caller's configuration.
 
@@ -54,7 +56,7 @@ Staging and tooling-source packaging normalize Git ZIP timestamps to UTC. For a 
 
 ## Recover an interrupted operation
 
-Rerun the same selected operation and tag with unchanged source, metadata, and files. The release path reuses an exact existing draft and assets. Provider reconciliation reuses original IDs and verifies the original intent. A changed intent or conflicting asset stops the operation; it does not overwrite or weaken metadata.
+Inspect the retained result and durable receipt before choosing recovery. With unchanged source, metadata, and files, the release path can reuse an exact existing draft and assets. Provider reconciliation verifies the original intent and reuses its IDs. A changed intent or conflicting asset stops the operation instead of replacing files or weakening metadata.
 
 If a write may have entered but no matching remote object can be established, the operation remains held. Inspect its durable receipt and provider/GitHub state before taking a separately reviewed recovery action. Absence after an uncertain request is not permission to repeat creation. Successful targets survive another target's failure. If GitHub publication succeeds but provider-workflow dispatch is unconfirmed, the terminal failure and retained result keep the published release ID and URL. Inspect Actions before dispatching again; do not repeat publication to repair dispatch.
 

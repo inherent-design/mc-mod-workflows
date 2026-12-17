@@ -35,7 +35,8 @@ class Selection(unittest.TestCase):
         self.assertEqual(r['artifacts'][0]['id'],55);self.assertEqual(r['runAttempt'],2)
 
     def test_wrong_origin_branch_event_status_workflow_and_source_refuse(self):
-        for key,value in [('event','pull_request'),('head_branch','other'),('head_sha','c'*40),
+        for key,value in [('event','pull_request'),('event','schedule'),('event','workflow_dispatch'),
+                          ('head_branch','other'),('head_sha','c'*40),
                           ('conclusion','failure'),('path','.github/workflows/other.yml'),('head_repository',{'full_name':'fork/mod'})]:
             run={**self.run,key:value}
             with self.assertRaises(Refused):release.eligible(run,'fixture/mod','a'*40,'main','build.yml')

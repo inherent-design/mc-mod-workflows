@@ -1,9 +1,9 @@
-# Recoverable provider delivery
+# Scheduled security and maintainer guidance
 
-Receipt writes verify their exact blob at the immutable commit GitHub acknowledges, while preserving server-side compare-and-swap. Missing, conflicting, or uncertain acknowledgements still stop further effects; no receipt reset or upload retry is introduced. This corrects a reproduced stale-branch read-back failure path.
+Scheduled security now retains its actual `schedule` source event after inventory preparation. The previous result schema rejected that event after the commands succeeded, preventing the scanner stage from running. Manual and local preparation keep their existing behavior. Unsupported source contexts refuse before project commands or attempt directories are created.
 
-Provider configuration supports explicit `secretNames` bindings, including a catalog role bound to an existing organization `CURSEFORGE_API_KEY`. This restores a caller credential binding lost during the workflow extraction. Generated wrappers use the selected name without automatic aliases or token fallbacks. Missing credentials are detected for all selected providers before upload entry, with safe role/name diagnostics. Provider delivery remains optional per platform.
+Maintenance remains ineligible for release promotion. Exact origin-branch push checks, the release profile, complete artifacts, immutable source/tooling identities, and fresh security review remain required. Publication and provider receipt formats, accepted IDs, partial effects, and uncertain-write recovery are unchanged.
 
-Source archives use UTC ZIP timestamps in local staging and tooling packaging. This preserves the hosted convention and leaves all previously published files untouched. Package version reporting is checked against `VERSION`.
+The project guidance now follows caller adoption, maintenance, development, and delivery as distinct tasks. Command help describes actual effects and existing options. This repository also adopts its reviewed shared Renovate preset, retaining the Monday Los Angeles window, three open PRs, and no automerge.
 
-Upgrade the exact tooling pin and regenerate wrappers together. [Credential configuration](docs/reference.md#run-commands), [adoption](docs/adoption.md), and [verification](docs/verification.md) describe the contracts, tested scope, and remaining live gates. Existing release/provider intents, namespaces, accepted IDs, partial effects, and uncertain receipts remain authoritative.
+Upgrade the one full tooling SHA and regenerate caller wrappers together. The format-1 check-result contract additionally admits `schedule`; strict downstream readers inspecting maintenance results must recognize it. [Adoption](docs/adoption.md), [maintenance](docs/maintenance.md), and [verification](docs/verification.md) describe the procedure, evidence, and limits. No mod/runtime release or provider upload is required to adopt this tooling patch.

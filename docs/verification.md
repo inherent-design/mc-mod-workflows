@@ -2,6 +2,16 @@
 
 ## Current coverage
 
+### Scheduled-security correction
+
+The working 0.2.2 correction reproduces re:form's [scheduled failure](https://github.com/inherent-design/reform/actions/runs/49874699976): all five inventory tasks succeed, then check-result validation rejects `source.event=schedule` before scanning. This establishes a result-contract failure, not a dependency finding or failed Gradle inventory.
+
+The regression executes actual inventory child processes under controlled scheduled and manual GitHub envelopes. Before the schema correction, the scheduled case refuses with the original error; afterward both retain the actual event, one inventory, no JAR, and a successful result. An additional before/after control establishes that unsupported events now refuse before the inventory command or attempt directory is created. Release selection rejects scheduled and manual events, and bundle validation rejects an inventory-only result even with a push-shaped envelope. These are local process/schema checks, not a newly observed GitHub scheduler run.
+
+The local repository gate passes 134 tests, Markdown/link checks, and Actionlint. Pinned Bend 2.0.40 and Lean 4.34.0 pass the existing 148 decision vectors and both mutation controls. The initial preflight implementation incorrectly validated an unfinished result against the final result schema; the full suite refused it. The correction validates only the source envelope before commands and preserves complete-result validation afterward. Hosted checks, source-archive promotion, and actual consumer adoption remain separate observations.
+
+### Published 0.2.1 baseline
+
 [Published tooling 0.2.1](https://github.com/inherent-design/mc-mod-workflows/releases/tag/v0.2.1), source `7b2c5ef1aad695d3b81b7bb13a196ef157a274ef`, supports normal checks, inventory-only security, exact-source GitHub staging/delivery, and separate provider planning/recovery. Its [exact-source checks](https://github.com/inherent-design/mc-mod-workflows/actions/runs/48039977596) pass 131 tests on Linux, Windows, and Intel macOS. [Release promotion](https://github.com/inherent-design/mc-mod-workflows/actions/runs/48040479381) and [same-release reconciliation](https://github.com/inherent-design/mc-mod-workflows/actions/runs/48040895078) retain the same release and four asset IDs/hashes. All four anonymous assets, both checksum sets, source/notes bindings, and ZIP CRC verify. The source ZIP is byte-exact with the selected checked artifact.
 
 At that exact source, pinned Bend 2.0.40 and Lean 4.34.0 accept the decision models, and 148 compiled decision vectors and mutation negatives pass. These checks model selected decisions; they do not prove the whole implementation or live service behavior. The preceding [0.2.0 release](https://github.com/inherent-design/mc-mod-workflows/releases/tag/v0.2.0) remains an immutable baseline.
@@ -22,7 +32,7 @@ The suite covers configuration/target shapes, child-process failures and retaine
 
 Owner-reported local adoption of immutable tooling source `ab72bf0056be63a7e0c40c91b3e398a5df2c17b1` passed for Cooking and Styled. Cooking exercised normal checks, inventory-only execution, and its unchanged exact policy: 90 packages, twelve reviewed advisories, zero blockers, and three required pins. Its previous high/critical threshold moved into scanner configuration; lower findings are filtered, not claimed reviewed. Styled exercised normal and inventory-only profiles, with eight canonical bundles matching its frozen candidate and zero security findings. Dirty-source release refusal remained active. Compat's earlier local adoption retained its single-target packaging and native Windows commands. These reports establish their stated local scopes, not hosted releases or consumer-native acceptance from this project.
 
-The Renovate preset validates against the published schema, and its JavaScript regular expressions compile. App access and actual bot execution remain unverified.
+The Renovate preset validates against the published schema, and its JavaScript regular expressions compile. Configuration validation does not establish App access or successful dependency proposals. The observed re:form [Dependency Dashboard](https://github.com/inherent-design/reform/issues/1) reports scheduled updates and Maven lookup/rate-limit failures; the shared repository's [onboarding PR](https://github.com/inherent-design/mc-mod-workflows/pull/1) proposes only a generic preset. Those observations are separate from qualified dependency upgrades or completed onboarding.
 
 ## Decision models
 

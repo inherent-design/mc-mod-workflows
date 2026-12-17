@@ -1,6 +1,6 @@
 # Documentation
 
-Choose the task you need to complete:
+Start with the procedure that matches your task. Caller adoption, tooling development, and evidence review have different prerequisites and effects.
 
 | Task                                                      | Guide                                                                |
 | --------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -13,4 +13,4 @@ Choose the task you need to complete:
 | Assess actual coverage and remaining limits               | [Verification](verification.md)                                      |
 | Report a vulnerability                                    | [Security reporting](../SECURITY.md)                                 |
 
-The [README](../README.md) introduces the project. Schemas and the reference define implemented contracts; verification records exact observations rather than extending those contracts.
+The [README](../README.md) introduces the ordinary adoption path. The reference and schemas define implemented inputs and results; the workflow standard explains their boundaries. Verification attributes actual checks and limits without extending those contracts or claiming consumer adoption from a sample.

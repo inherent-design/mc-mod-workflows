@@ -1,6 +1,6 @@
 # Implementation
 
-The Python package owns the shared behavior. Reusable Actions entries call it with a caller checkout and a separate, pinned tooling checkout. Generated caller wrappers contain configuration and triggers, not a second implementation.
+Use this map to change the existing owner of a workflow fact. Reusable Actions call the Python package with separate caller and pinned tooling checkouts. Generated wrappers declare caller triggers and inputs; they do not carry another implementation.
 
 ## Public entry points
 
@@ -15,18 +15,19 @@ The Python package owns the shared behavior. Reusable Actions entries call it wi
 
 ## Code and data owners
 
-| Owner                                                    | Responsibility                                                               |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `schemas/`, `contracts.py`, `project.py`                 | Configuration/result validation, target adapters, and source inputs          |
-| `wrappers.py`                                            | Caller triggers, literal pinned workflow references, and managed-file checks |
-| `checking.py`                                            | Commands, inventories, diagnostics, and check results                        |
-| `security.py`, `actions/security-scan`                   | Policy review and sanitized summaries; scanner execution from caller context |
-| `releasing.py`, `github_release.py`                      | Exact check selection, archive staging, notes, and durable GitHub delivery   |
-| `mod_providers.py`, `provider_commands.py`, `providers/` | Provider planning, transport, receipts, reconciliation, and verification     |
-| `default.json`                                           | Shared Renovate defaults                                                     |
-| `proofs/`, `tools/check_proofs.py`                       | Scoped decision laws and implementation conformance checks                   |
+| Owner                                                    | Responsibility                                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `schemas/`, `contracts.py`, `project.py`                 | Configuration/result validation, target adapters, and source inputs            |
+| `__main__.py`                                            | Command help, argument dispatch, JSON/exit reporting, and effect orchestration |
+| `wrappers.py`                                            | Caller triggers, literal pinned workflow references, and managed-file checks   |
+| `checking.py`                                            | Commands, inventories, diagnostics, and check results                          |
+| `security.py`, `actions/security-scan`                   | Policy review and sanitized summaries; scanner execution from caller context   |
+| `releasing.py`, `github_release.py`                      | Exact check selection, archive staging, notes, and durable GitHub delivery     |
+| `mod_providers.py`, `provider_commands.py`, `providers/` | Provider planning, transport, receipts, reconciliation, and verification       |
+| `default.json`                                           | Shared Renovate defaults                                                       |
+| `proofs/`, `tools/check_proofs.py`                       | Scoped decision laws and implementation conformance checks                     |
 
-Configuration references the mod's existing version, target, dependency, and security owners. Validators reject unsupported formats, unknown fields, conflicting identities, and escaping paths before work. Historical release scripts are data, not executable inputs to release preparation.
+Configuration references the mod's existing version, target, dependency, and security owners. Validate formats, paths, identities, and the source envelope before invoking project commands; validate actual outcomes again before retaining the final result. Historical release configuration is inspected data, not permission to execute that release's scripts.
 
 ## Execution identity and permissions
 
@@ -36,12 +37,12 @@ Pass only named credentials to jobs that need them. PR/build jobs do not receive
 
 ## Result boundaries
 
-[Check](../schemas/check-result.schema.json), [release-manifest](../schemas/release-manifest.schema.json), [release-result](../schemas/release-result.schema.json), and [provider-result](../schemas/provider-result.schema.json) schemas define machine records. Commands retain actual per-step outcomes and omissions. Local results have no invented GitHub run IDs. Cancellation may prevent a terminal record; missing evidence remains incomplete.
+[Check](../schemas/check-result.schema.json), [release-manifest](../schemas/release-manifest.schema.json), [release-result](../schemas/release-result.schema.json), and [provider-result](../schemas/provider-result.schema.json) schemas define machine records. Retain actual per-step outcomes, omissions, and source events. Local results have no invented GitHub run IDs; scheduled security results remain distinct from release-qualified push checks. Cancellation may prevent a terminal record, so missing evidence stays incomplete.
 
 Human diagnostics use those same observed effects. Logs go to stderr, and successful command stdout contains JSON. If GitHub publication succeeds but provider dispatch is unconfirmed, the failure retains the published release identity; dispatch failure does not undo publication.
 
 ## Delivery stages
 
-Adoption progresses through configuration validation, actual caller checks, hosted artifact qualification, stage-only comparison, and a selected live release. Each establishes a different boundary. Tooling can be ready before a mod is released, and other consumers do not need to release first. See [adoption](adoption.md) for the procedure and [verification](verification.md) for completed observations.
+Qualify adoption through configuration validation, actual caller commands, hosted artifact checks, and stage-only comparison before a selected live release. Each establishes a different boundary; none requires manufacturing a mod release or waiting for unrelated consumers. [Adoption](adoption.md) owns the procedure, while [verification](verification.md) records completed observations.
 
 The `reform-v2` provider profile preserves original plans, receipt keys, and source-bound recovery for historical releases. New mods use `mod-v1`. A new-format release missing its common manifest refuses instead of silently downgrading to a historical profile.

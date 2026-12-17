@@ -14,7 +14,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 from . import __version__
-from .contracts import validate
+from .contracts import SCHEMAS, validate, validate_value
 from .io import Refused, beneath, digest, hashes, read_json, write_json
 from .project import artifact_selection, git, load, render, targets, version
 
@@ -145,13 +145,17 @@ def run_checks(root, runner, *, config_path="mod-workflows.json", output=None,
     selected_version = version(root, config)
     selected_targets = targets(root, config)
     output = beneath(root, output or "build/mod-workflows/" + ('security' if inventory_only else runner))
-    output.mkdir(parents=True, exist_ok=False)
     result = {"schemaVersion": 1, "kind": "check", "status": "succeeded", "source": source,
               "tooling": tool, "configurationDigest": digest(config), "runner": runner,
               "profile": profile, "version": selected_version, "targets": selected_targets,
               "checks": [], "artifacts": [], "inventories": [], "diagnostics": [],
               "environment":observed_environment(config,env),
               "omissions": ["Build/package checks do not establish native, GPU, gameplay, or audible qualification."]}
+    # Reject unsupported source contexts before project commands or attempt creation.
+    # Validation after execution remains necessary for the actual retained results.
+    validate_value(source, read_json(SCHEMAS / 'check-result.schema.json')['properties']['source'],
+                   '$.source')
+    output.mkdir(parents=True, exist_ok=False)
     failed = False
     steps = ([{**s, 'runners': [runner]} for s in config['security']['maintenance']['steps']]
              if inventory_only else config['checks']['steps'])

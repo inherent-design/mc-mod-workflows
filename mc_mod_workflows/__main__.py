@@ -1,4 +1,4 @@
-"""The same strict command implementation runs locally and in reusable workflows."""
+"""Check a mod, prepare its release, or deliver inspected files to selected providers."""
 import argparse
 import json
 import os
@@ -51,16 +51,38 @@ def attempt_name():
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--root',type=Path,default=Path.cwd());p.add_argument('--config',default='mod-workflows.json')
+    p.add_argument('--root',type=Path,default=Path.cwd(),help='Caller checkout; defaults to the current directory')
+    p.add_argument('--config',default='mod-workflows.json',help='Configuration path relative to the caller checkout')
     sub=p.add_subparsers(dest='command',required=True)
-    sub.add_parser('validate')
-    w=sub.add_parser('wrappers');w.add_argument('--check',action='store_true')
-    sub.add_parser('ci-plan')
-    c=sub.add_parser('check');c.add_argument('--runner',required=True);c.add_argument('--profile',default='release',choices=['release','maintenance','security']);c.add_argument('--output')
-    s=sub.add_parser('security');s.add_argument('--report',required=True,type=Path);s.add_argument('--secrets',required=True,type=Path);s.add_argument('--output',required=True,type=Path)
-    r=sub.add_parser('release');r.add_argument('tag');r.add_argument('--run-id',type=int);r.add_argument('--stage-only',action='store_true');r.add_argument('--reviewed-notes',type=Path);r.add_argument('--security-report',type=Path);r.add_argument('--output')
-    d=sub.add_parser('deliver-release');d.add_argument('--directory',required=True);d.add_argument('--security-report',type=Path)
-    pr=sub.add_parser('providers');pr.add_argument('tag');pr.add_argument('--mode',choices=['plan','preflight','publish','reconcile','verify'],default='plan');pr.add_argument('--provider',choices=['all','modrinth','curseforge'],default='all');pr.add_argument('--target');pr.add_argument('--expected-plan');pr.add_argument('--output')
+    sub.add_parser('validate',help='Validate configuration and resolve targets without running project commands')
+    w=sub.add_parser('wrappers',help='Generate configured workflow wrappers, or compare them without writing')
+    w.add_argument('--check',action='store_true',help='Compare generated wrappers without changing files')
+    sub.add_parser('ci-plan',help='Resolve declared toolchains and write GitHub job outputs')
+    c=sub.add_parser('check',help='Run declared commands and retain their actual results')
+    c.add_argument('--runner',required=True,help='Exact runner configured by the caller')
+    c.add_argument('--profile',default='release',choices=['release','maintenance','security'],help='Security runs only the configured inventory commands')
+    c.add_argument('--output',help='New output directory relative to the caller checkout')
+    s=sub.add_parser('security',help='Review scanner reports using the caller policy and required inventory')
+    s.add_argument('--report',required=True,type=Path,help='Fresh dependency scanner JSON')
+    s.add_argument('--secrets',required=True,type=Path,help='Fresh secret scanner JSON; only a safe summary is retained')
+    s.add_argument('--output',required=True,type=Path,help='Security review output JSON')
+    r=sub.add_parser('release',help='Stage an exact checked release and optionally enter configured GitHub effects')
+    r.add_argument('tag',help='Existing stable tag matching the checked source version')
+    r.add_argument('--run-id',type=int,help='Exact eligible Main push check run')
+    r.add_argument('--stage-only',action='store_true',help='Prepare files without creating or publishing a GitHub release')
+    r.add_argument('--reviewed-notes',type=Path,help='Reviewed notes file to retain and hash instead of generated notes')
+    r.add_argument('--security-report',type=Path,help='Fresh security review for this release attempt')
+    r.add_argument('--output',help='New attempt directory relative to the caller checkout')
+    d=sub.add_parser('deliver-release',help='Enter configured GitHub effects from an already staged release')
+    d.add_argument('--directory',required=True,help='Staged directory relative to the caller checkout')
+    d.add_argument('--security-report',type=Path,help='Fresh security review for this release attempt')
+    pr=sub.add_parser('providers',help='Plan, deliver, reconcile, or verify an existing public release')
+    pr.add_argument('tag',help='Existing public GitHub release tag')
+    pr.add_argument('--mode',choices=['plan','preflight','publish','reconcile','verify'],default='plan',help='Defaults to planning; publish may create provider files')
+    pr.add_argument('--provider',choices=['all','modrinth','curseforge'],default='all',help='Select configured services independently')
+    pr.add_argument('--target',help='Exact target key; omission selects all applicable targets')
+    pr.add_argument('--expected-plan',help='Require this complete plan digest before delivery')
+    pr.add_argument('--output',help='New attempt directory relative to the caller checkout')
     args=p.parse_args(argv);root=args.root.resolve()
     result=None
     provider_dispatch_pending=False

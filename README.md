@@ -1,14 +1,21 @@
 # Minecraft mod workflows
 
-Shared GitHub Actions and Python commands for checking Minecraft mods, preparing GitHub releases from checked files, and optionally delivering them to Modrinth and CurseForge. Each mod configures its existing targets, build commands, security policy, and release approval.
+Check Minecraft mods, prepare GitHub releases from checked files, and optionally deliver them to Modrinth and CurseForge. The shared GitHub Actions and Python commands use each mod's declared targets, build commands, security policy, and release approval.
 
 ## Use in a mod
 
-Start with [adoption](docs/adoption.md). Select an inspected [tooling release](https://github.com/inherent-design/mc-mod-workflows/releases), bind its full commit in `mod-workflows.json`, and generate the small workflow wrappers. The same commands run locally and in Actions; a mod does not need a copy of the shared release scripts.
+Start with [adoption](docs/adoption.md): identify the mod's existing build and delivery owners, select an inspected [tooling release](https://github.com/inherent-design/mc-mod-workflows/releases), and bind its full commit in `mod-workflows.json`. Generate the thin workflow wrappers and check their diff. Local commands and Actions use the same implementation.
 
-Checks retain source identities, commands, results, and artifacts. Release preparation selects successful checks for the exact main commit, compares the configured outputs, and prepares a draft without rebuilding. Provider delivery is separate: enable neither platform, Modrinth only, CurseForge only, or both. Existing matching uploads are reused; uncertain writes require reconciliation.
+Choose the procedure needed for the task:
 
-Product-specific native, GPU, and gameplay checks remain with the mod. This project supports mod releases; modpacks remain with empack, and datapack/resource-pack support is deferred. [Verification](docs/verification.md) distinguishes exercised behavior from remaining live delivery and visibility checks.
+| Task                                         | Result                                                                                                         |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Check a source revision                      | Retain actual commands, results, inventories, and canonical artifacts                                          |
+| Run scheduled or manual security maintenance | Prepare fresh inventories and scan them with the caller's policy, without packaging the mod                    |
+| Prepare a GitHub release                     | Select successful Main push checks for the exact commit, compare outputs, and stage a draft without rebuilding |
+| Deliver an existing public release           | Upload inspected files to either provider or both, retaining identities and uncertain outcomes                 |
+
+Providers start disabled. Enable Modrinth, CurseForge, or both only when delivery is selected. Matching uploads are reused; an uncertain write requires reconciliation before another upload. Product-specific native, GPU, and gameplay qualification stays with the mod. Modpacks remain with empack; datapack and resource-pack support is deferred. [Verification](docs/verification.md) records the exercised boundaries and remaining limits.
 
 ## Documentation and development
 
