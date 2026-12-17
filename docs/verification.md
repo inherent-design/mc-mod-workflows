@@ -2,11 +2,11 @@
 
 ## Current coverage
 
-### Windows bootstrap correction
+### Published Windows bootstrap correction
 
 The first re:form [0.2.2 adoption check](https://github.com/inherent-design/reform/actions/runs/50014276001) stops on Windows before project commands: the pinned mise-action 3 installer cannot find `unzip` after downloading the Windows ZIP. Its local four-target build passes, and the separate [manual maintenance scan](https://github.com/inherent-design/reform/actions/runs/50014274410) succeeds. These outcomes distinguish a Windows bootstrap failure from the earlier scheduled-result failure.
 
-The revised workflows select mise-action 5.6.2 at its immutable source and mise 2026.12.10. The selected upstream installer uses PowerShell `Expand-Archive` with literal environment-supplied paths. The tooling's own three-host gate disables mise caching so a restored executable cannot conceal a cold-install failure. Actual cold hosted setup and affected caller qualification remain publication gates; source inspection alone does not close the Windows failure.
+[Published tooling 0.2.3](https://github.com/inherent-design/mc-mod-workflows/releases/tag/v0.2.3), source `c8e1e1362ac3267c3e990eb6144a21ec593e3f08`, selects mise-action 5.6.2 and mise 2026.12.10. The upstream installer uses PowerShell `Expand-Archive` with literal environment-supplied paths. Its [exact-source checks](https://github.com/inherent-design/mc-mod-workflows/actions/runs/50015692942) disable mise caching and pass setup plus all 134 tests on Linux, Windows, and Intel macOS. A restored executable therefore cannot conceal the cold-install failure in those jobs. [Promotion](https://github.com/inherent-design/mc-mod-workflows/actions/runs/50016247888) succeeds without rebuilding; all four anonymous assets, both checksum sets, archive CRCs, and the checked UTC Git archive agree. Re:form's subsequent caller adoption remains separate qualification; the tooling checks do not establish a mod build or native behavior.
 
 ### Scheduled-security correction
 
