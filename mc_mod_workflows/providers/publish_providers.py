@@ -75,6 +75,10 @@ def plan(github, settings, tag, directory, *, common_manifest=False):
     pins = tomllib.loads(github.source("gradle/libs.versions.toml", revision).decode())["versions"]
     # The allowlisted pre-manifest release keeps its original filenames.
     prefix = "re-form" if common_manifest else "reform"
+    # Keep the original recovery keys and intent digests when fetching through the new URL.
+    repository = github.repository
+    if not common_manifest and repository == "inherent-design/re-form":
+        repository = "inherent-design/reform"
     targets = resolve_targets(matrix, pins, prefix=prefix)
     properties = github.source("gradle.properties", revision).decode().splitlines()
     require("mod_version=" + tag[1:] in properties, "Release tag and original source version differ")
@@ -133,7 +137,7 @@ def plan(github, settings, tag, directory, *, common_manifest=False):
     for target in targets:
         name = artifact_names(target, tag[1:], prefix=prefix)["binary"]
         data = (directory / name).read_bytes()
-        common = {"repository": github.repository, "releaseId": release["id"], "tag": tag,
+        common = {"repository": repository, "releaseId": release["id"], "tag": tag,
                   "sourceRevision": revision, "target": target["project"], "filename": name,
                   "size": len(data), "sha1": hashlib.sha1(data).hexdigest(),
                   "sha256": sums["sha256"][name], "sha512": sums["sha512"][name]}
@@ -162,13 +166,13 @@ def plan(github, settings, tag, directory, *, common_manifest=False):
                       for d in relations]}}}
         for entry in (mr, cf):
             project = entry.get("projectId", entry.get("metadata", {}).get("project_id"))
-            entry["key"] = digest([github.repository, entry["provider"], project, tag, target["project"]])
+            entry["key"] = digest([repository, entry["provider"], project, tag, target["project"]])
             entry["intentDigest"] = digest(entry)
             entries.append(entry)
     require(github.api("releases/tags/" + quote(tag, safe="")) == release
             and github.api("commits/" + quote(tag, safe=""))["sha"] == revision,
             "Release metadata/assets or tag changed during verification; no upload")
-    return {"schemaVersion": 1, "repository": github.repository, "tag": tag, "sourceRevision": revision,
+    return {"schemaVersion": 1, "repository": repository, "tag": tag, "sourceRevision": revision,
             "releaseId": release["id"], "configurationDigest": digest(settings), "entries": entries}
 
 

@@ -227,6 +227,12 @@ class Planning(unittest.TestCase):
                 self.assertEqual(len(required), int(entry['metadata']['loaders'] == ['fabric']))
         self.assertEqual(self.github.source.call_args_list[0].args[1], 'f' * 40)
 
+    def test_repository_rename_preserves_pre_manifest_intents(self):
+        self.github.repository = 'inherent-design/reform'
+        original = self.plan()
+        self.github.repository = 'inherent-design/re-form'
+        self.assertEqual(original, self.plan())
+
     def test_common_profile_missing_manifest_refuses_instead_of_legacy_downgrade(self):
         with self.assertRaisesRegex(Refused,'incomplete'):
             publish.plan(self.github,self.settings,'v1.2.3',self.directory,common_manifest=True)
