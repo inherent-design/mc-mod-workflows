@@ -38,7 +38,7 @@ class Http:
     def request(self, method, url, headers=None, data=None, maximum=100 * 1024 * 1024):
         if urllib.parse.urlsplit(url).scheme != "https":
             raise Refused("Provider transport requires HTTPS")
-        headers = {"User-Agent": "inherent-design/reform release promotion", **(headers or {})}
+        headers = {"User-Agent": "inherent-design/re-form release promotion", **(headers or {})}
         for attempt in range(3 if method == "GET" else 1):
             try:
                 with self.opener.open(urllib.request.Request(url, data, headers, method=method), timeout=60) as response:

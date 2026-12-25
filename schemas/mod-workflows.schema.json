@@ -549,7 +549,7 @@
               "const": true
             },
             "profile": {
-              "const": "reform-v2"
+              "const": "re-form-v2"
             },
             "config": {
               "type": "string",

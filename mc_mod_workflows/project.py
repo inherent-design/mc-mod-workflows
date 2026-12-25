@@ -96,8 +96,10 @@ def load(root, config="mod-workflows.json"):
             relative(rule)
     if value["providers"]["enabled"]:
         delivery = value['providers']
-        if delivery['profile'] == 'reform-v2':
-            if value["project"]["repository"] != "inherent-design/reform":
+        if delivery['profile'] == 're-form-v2':
+            project = value["project"]
+            if (project["repository"], project["modId"], project["artifactPrefix"]) != (
+                    "inherent-design/re-form", "re_form", "re-form"):
                 raise Refused('Historical re:form provider profile cannot describe another mod')
             beneath(root, delivery['config'], file=True)
         else:
@@ -197,4 +199,4 @@ def artifact_selection(config, selected_targets, selected_version):
 
 def providers_on_publication(config):
     selected = config['providers']
-    return selected['enabled'] and (selected['profile'] == 'reform-v2' or selected.get('trigger', 'manual') == 'published')
+    return selected['enabled'] and (selected['profile'] == 're-form-v2' or selected.get('trigger', 'manual') == 'published')

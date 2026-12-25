@@ -45,4 +45,4 @@ Human diagnostics use those same observed effects. Logs go to stderr, and succes
 
 Qualify adoption through configuration validation, actual caller commands, hosted artifact checks, and stage-only comparison before a selected live release. Each establishes a different boundary; none requires manufacturing a mod release or waiting for unrelated consumers. [Adoption](adoption.md) owns the procedure, while [verification](verification.md) records completed observations.
 
-The `reform-v2` provider profile preserves original plans, receipt keys, and source-bound recovery for historical releases. New mods use `mod-v1`. A new-format release missing its common manifest refuses instead of silently downgrading to a historical profile.
+The `re-form-v2` provider profile preserves original plans, receipt keys, and source-bound recovery for historical releases. New mods use `mod-v1`. A new-format release missing its common manifest refuses instead of silently downgrading to a historical profile.

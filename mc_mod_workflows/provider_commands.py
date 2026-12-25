@@ -27,10 +27,10 @@ def run(root, github, tag, mode, directory, *, provider_name='all', target=None,
     else:
         tagged=validate('mod-workflows',loads(github.source(config_path,revision)))
         provider.require(tagged['project']==config['project'], 'Tagged source identifies another mod')
-        if cfg['profile'] == 'reform-v2':
+        if cfg['profile'] == 're-form-v2':
             provider.require(tagged['providers']['enabled'], 'Tagged source did not select provider delivery')
         common=True
-    if cfg['profile'] == 'reform-v2':
+    if cfg['profile'] == 're-form-v2':
         settings=provider.config(Path(root)/cfg['config'])
         provider.require(loads(github.source(cfg['config'],revision))==settings,
                          'Provider configuration differs from original release source')

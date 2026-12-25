@@ -75,8 +75,8 @@ class ModProviders(ProjectFixture):
                 load(self.root)
 
     def test_historical_reform_profile_uses_the_same_explicit_secret_binding(self):
-        self.config['project']['repository'] = 'inherent-design/reform'
-        self.config['providers'] = {'enabled': True, 'profile': 'reform-v2',
+        self.config['project'].update(repository='inherent-design/re-form', modId='re_form', artifactPrefix='re-form')
+        self.config['providers'] = {'enabled': True, 'profile': 're-form-v2',
             'config': 'release-providers.json', 'legacyTags': ['v0.6.2'],
             'secretNames': {'CURSEFORGE_API_TOKEN': 'CURSEFORGE_API_KEY'}}
         (self.root / 'release-providers.json').write_bytes(
@@ -85,6 +85,12 @@ class ModProviders(ProjectFixture):
         body = render(load(self.root))['providers.yml']
         self.assertIn('CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_KEY }}', body)
         self.assertIn('MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}', body)
+
+        for key, invalid in [('repository', 'other/re-form'), ('modId', 'wrong'), ('artifactPrefix', 'reform')]:
+            with self.subTest(key=key), patch.dict(self.config['project'], {key: invalid}):
+                self.write_config()
+                with self.assertRaises(Refused):
+                    load(self.root)
 
     def test_missing_catalog_credential_holds_all_selected_uploads_before_state_writes(self):
         self.select({'modrinth': {'projectId': 'EXAMPLE1'}, 'curseforge': {'projectId': 42}})

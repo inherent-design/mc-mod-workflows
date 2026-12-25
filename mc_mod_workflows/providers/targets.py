@@ -13,7 +13,7 @@ def load_targets(root):
     return resolve_targets(matrix, pins)
 
 
-def resolve_targets(matrix, pins):
+def resolve_targets(matrix, pins, *, prefix="reform"):
     """Resolve data from a selected source revision without executing that revision's tools."""
     if set(matrix) != {"schemaVersion", "targets"} or matrix["schemaVersion"] != 1:
         raise ValueError("Unsupported Minecraft target matrix")
@@ -40,7 +40,7 @@ def resolve_targets(matrix, pins):
         projects.add(lane["project"])
         directories.add(lane["directory"])
         pairs.add(pair)
-        lane["artifactId"] = f"reform-{lane['loader']}-{lane['minecraftVersion']}"
+        lane["artifactId"] = f"{prefix}-{lane['loader']}-{lane['minecraftVersion']}"
         result.append(lane)
     expected = {(game, loader) for game in ("1.21.1", "26.3") for loader in ("neoforge", "fabric")}
     if pairs != expected:
@@ -48,8 +48,8 @@ def resolve_targets(matrix, pins):
     return tuple(result)
 
 
-def artifact_names(target, version):
-    stem = f"reform-{version}-mc{target['minecraftVersion']}-{target['loader']}"
+def artifact_names(target, version, *, prefix="reform"):
+    stem = f"{prefix}-{version}-mc{target['minecraftVersion']}-{target['loader']}"
     return {"binary": stem + ".jar", "sources": stem + "-sources.jar", "pom": stem + ".pom"}
 
 

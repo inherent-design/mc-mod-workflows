@@ -73,11 +73,13 @@ def plan(github, settings, tag, directory, *, common_manifest=False):
     revision = github.api("commits/" + quote(tag, safe=""))["sha"]
     matrix = json.loads(github.source("gradle/minecraft-targets.json", revision))
     pins = tomllib.loads(github.source("gradle/libs.versions.toml", revision).decode())["versions"]
-    targets = resolve_targets(matrix, pins)
+    # The allowlisted pre-manifest release keeps its original filenames.
+    prefix = "re-form" if common_manifest else "reform"
+    targets = resolve_targets(matrix, pins, prefix=prefix)
     properties = github.source("gradle.properties", revision).decode().splitlines()
     require("mod_version=" + tag[1:] in properties, "Release tag and original source version differ")
-    expected = {n for t in targets for n in artifact_names(t, tag[1:]).values()}
-    expected.add(f"reform-{tag[1:]}-source.zip")
+    expected = {n for t in targets for n in artifact_names(t, tag[1:], prefix=prefix).values()}
+    expected.add(f"{prefix}-{tag[1:]}-source.zip")
     if common_manifest:
         expected.add("release-manifest.json")
     assets = {a["name"]: a for a in release["assets"]}
@@ -109,7 +111,9 @@ def plan(github, settings, tag, directory, *, common_manifest=False):
         manifest = validate("release-manifest", read_json(directory / "release-manifest.json"))
         require(manifest["source"] == {"repository": github.repository, "sha": revision}
                 and manifest["tag"] == tag and manifest["version"] == tag[1:]
-                and manifest["project"]["modId"] == "reform"
+                and manifest["project"]["repository"] == github.repository
+                and manifest["project"]["artifactPrefix"] == prefix
+                and manifest["project"]["modId"] == "re_form"
                 and {r["filename"] for r in manifest["artifacts"]} == expected - {"release-manifest.json"},
                 "Common manifest source or payload roles differ")
         require(release["prerelease"] == (manifest["channel"] != "release"),
@@ -127,7 +131,7 @@ def plan(github, settings, tag, directory, *, common_manifest=False):
     require(bool(notes.strip()), "Release notes must be inspected and present")
     channel = manifest["channel"] if common_manifest else "beta" if release["prerelease"] else "release"
     for target in targets:
-        name = artifact_names(target, tag[1:])["binary"]
+        name = artifact_names(target, tag[1:], prefix=prefix)["binary"]
         data = (directory / name).read_bytes()
         common = {"repository": github.repository, "releaseId": release["id"], "tag": tag,
                   "sourceRevision": revision, "target": target["project"], "filename": name,

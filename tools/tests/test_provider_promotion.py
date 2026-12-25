@@ -233,18 +233,20 @@ class Planning(unittest.TestCase):
 
     def test_common_alpha_manifest_preserves_explicit_channel_and_payload_hashes(self):
         from mc_mod_workflows.io import digest
+        self.github.repository = 'inherent-design/re-form'
+        self.files = {n.replace('reform-', 're-form-'): data for n, data in self.files.items()}
         targets=load_targets(ROOT)
         rows=[]
         for t in targets:
-            for role,name in artifact_names(t,'1.2.3').items():
+            for role,name in artifact_names(t,'1.2.3', prefix='re-form').items():
                 data=self.files[name]
                 rows.append({'path':name,'filename':name,'role':role,'target':t['project'],
                     'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'sha512':hashlib.sha512(data).hexdigest()})
-        name='reform-1.2.3-source.zip';data=self.files[name]
+        name='re-form-1.2.3-source.zip';data=self.files[name]
         rows.append({'path':name,'filename':name,'role':'source-archive','target':None,'size':len(data),
                      'sha256':hashlib.sha256(data).hexdigest(),'sha512':hashlib.sha512(data).hexdigest()})
         manifest={'schemaVersion':1,'kind':'mod-release','project':{'repository':self.github.repository,
-            'displayName':'re:form','modId':'reform','artifactPrefix':'reform'},
+            'displayName':'re:form','modId':'re_form','artifactPrefix':'re-form'},
             'source':{'repository':self.github.repository,'sha':'f'*40},
             'tooling':{'repository':'inherent-design/mc-mod-workflows','sha':'a'*40,'version':'test'},
             'version':'1.2.3','tag':'v1.2.3','channel':'alpha','configurationDigest':'b'*64,
